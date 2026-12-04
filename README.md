@@ -144,6 +144,22 @@ Workflow: [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.
 Karena `vite-plugin-singlefile` dipakai, hasil build berupa satu file HTML sehingga tidak ada
 masalah path aset di subfolder GitHub Pages.
 
+### Deploy ke Vercel
+
+Konfigurasi [`vercel.json`](vercel.json) di root sudah menyiapkan pengaturan berikut agar `/` langsung
+menyajikan `dist/index.html` (bukan `dist/dev.html`):
+
+| Pengaturan | Nilai |
+| --- | --- |
+| Framework Preset | `Vite` |
+| Install Command | `npm ci` |
+| Build Command | `npm run build:pages` |
+| Output Directory | `dist` |
+
+Import repositori di [Vercel → Add New → Project](https://vercel.com/new/import?s=https://github.com/nihtlouw/Rumah-Genset-before-after-Design-3D),
+lalu klik **Deploy** (pengaturan di atas otomatis dibaca dari `vercel.json`). Setiap push ke `main`
+akan menghasilkan deployment produksi baru, dan setiap branch/PR mendapat URL preview otomatis.
+
 ### Mengunduh / mencetak PDF perusahaan
 
 1. Buka ruang kerja **Dokumen PDF** (tombol **Buat PDF** di header, **Jadikan PDF** di Tata Letak, atau tekan `3`).

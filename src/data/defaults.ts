@@ -1,4 +1,4 @@
-import type { Design } from '../types';
+import type { Design, PdfSettings, ProjectMeta } from '../types';
 
 const COL = 30; // ukuran tiang asumsi 30x30 cm (sesuai arsiran sketsa)
 
@@ -43,6 +43,18 @@ export const BEFORE: Design = {
       color: '#4f9d3a',
     },
   ],
+  apars: [
+    {
+      id: 'apar-01',
+      label: 'APAR-01',
+      media: 'ABC Powder',
+      capacityKg: 6,
+      x: 55,
+      z: 640,
+      mountHeight: 120,
+    },
+  ],
+  serviceClearance: 100,
   door: { wall: 'front', offset: 240, width: 90, height: 210 },
   fence: { visible: true, gap: 150, height: 180 },
   notes: [
@@ -109,6 +121,29 @@ export const AFTER: Design = {
       color: '#4f9d3a',
     },
   ],
+  apars: [
+    {
+      id: 'apar-01',
+      label: 'APAR-01',
+      media: 'ABC Powder',
+      capacityKg: 6,
+      x: 55,
+      z: 640,
+      mountHeight: 120,
+      isNew: true,
+    },
+    {
+      id: 'apar-02',
+      label: 'APAR-02',
+      media: 'CO2',
+      capacityKg: 5,
+      x: 660,
+      z: 640,
+      mountHeight: 120,
+      isNew: true,
+    },
+  ],
+  serviceClearance: 100,
   door: { wall: 'front', offset: 390, width: 90, height: 210 },
   fence: { visible: true, gap: 20, height: 180 },
   notes: [
@@ -124,6 +159,41 @@ export const AFTER: Design = {
 export const DEFAULT_DESIGNS: Record<'before' | 'after', Design> = {
   before: BEFORE,
   after: AFTER,
+};
+
+const todayLocal = () => {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
+
+export const DEFAULT_PROJECT_META: ProjectMeta = {
+  company: 'Nama Perusahaan',
+  projectName: 'Rumah Genset — Gedung G',
+  documentNo: 'RG-GDGG-001',
+  location: 'Jakarta',
+  revision: '00',
+  date: todayLocal(),
+  preparedBy: '',
+  checkedBy: '',
+  approvedBy: '',
+  status: 'Draf Konsep',
+};
+
+export const DEFAULT_PDF_SETTINGS: PdfSettings = {
+  variant: 'after',
+  paperSize: 'A4',
+  scale: 'fit',
+  sheets: {
+    genset: true,
+    apar: true,
+    floorplan: false,
+    elevationsFb: false,
+    elevationsLr: false,
+    checks: true,
+  },
+  showDimensions: true,
+  monochrome: false,
 };
 
 export const MATERIAL_LABEL: Record<string, string> = {

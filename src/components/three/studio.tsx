@@ -203,7 +203,7 @@ export function SceneLabel({
           borderRadius: 999,
           padding: '3px 8px',
           color: '#e7efe2',
-          fontSize: 9,
+          fontSize: 10,
           letterSpacing: '0.06em',
           textTransform: 'uppercase',
           boxShadow: '0 6px 20px -10px rgba(0,0,0,0.9)',

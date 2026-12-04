@@ -49,7 +49,7 @@ export function ModeSwitch({
     <div
       className={cn(
         'inline-flex items-center rounded-full border border-white/10 bg-black/40 p-1 backdrop-blur',
-        compact ? 'text-[10px]' : 'text-xs',
+        compact ? 'text-[11.5px]' : 'text-xs',
       )}
     >
       {(['before', 'after'] as Variant[]).map((item, index) => (
@@ -138,7 +138,7 @@ export function DataPill({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono-tech text-[10px] uppercase leading-none tracking-[0.08em]',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono-tech text-[11.5px] uppercase leading-none tracking-[0.08em]',
         toneMap[tone],
         className,
       )}
@@ -171,9 +171,9 @@ export function StatBlock({
         <span className="font-display text-[22px] font-medium leading-none tracking-[-0.03em] text-[#f2f5ee] sm:text-[26px]">
           {value}
         </span>
-        {unit ? <span className="font-mono-tech text-[10px] text-mist">{unit}</span> : null}
+        {unit ? <span className="font-mono-tech text-[11.5px] text-mist">{unit}</span> : null}
       </div>
-      {note ? <p className="mt-1.5 text-[10px] leading-snug text-mist-2">{note}</p> : null}
+      {note ? <p className="mt-1.5 text-[11px] leading-snug text-mist-2">{note}</p> : null}
     </div>
   );
 }
@@ -214,7 +214,7 @@ export function NumberField({
   return (
     <div className={cn('border-b border-white/[0.06] py-2.5 last:border-b-0', compact && 'py-2')}>
       <div className="mb-1.5 flex items-center justify-between gap-3">
-        <label htmlFor={id} className="text-[11px] font-medium leading-tight text-[#c5cfc8]">
+        <label htmlFor={id} className="text-[12px] font-medium leading-tight text-[#d3dcd0]">
           {label}
         </label>
         <div className="flex items-center gap-1.5">
@@ -227,14 +227,14 @@ export function NumberField({
             max={safeMax}
             step={step}
             onChange={(event) => clampValue(Number(event.target.value))}
-            className="w-[68px] rounded-md border border-white/10 bg-black/40 px-2 py-1 text-right font-mono-tech text-[11px] text-white outline-none transition focus:border-lime/60 focus:ring-1 focus:ring-lime/20"
+            className="w-[74px] rounded-lg border border-white/10 bg-black/40 px-2 py-1.5 text-right font-mono-tech text-[12px] text-white outline-none transition focus:border-lime/60 focus:ring-1 focus:ring-lime/20"
           />
-          <span className="w-5 font-mono-tech text-[9px] uppercase text-mist-2">{unit}</span>
+          <span className="w-6 font-mono-tech text-[11.5px] lowercase text-mist-2">{unit}</span>
         </div>
       </div>
       {!compact && (
         <div className="flex items-center gap-2.5">
-          <span className="w-8 font-mono-tech text-[9px] text-mist-2">{min}</span>
+          <span className="w-8 font-mono-tech text-[11px] text-mist-2">{min}</span>
           <input
             type="range"
             aria-label={label}
@@ -245,10 +245,10 @@ export function NumberField({
             onChange={(event) => clampValue(Number(event.target.value))}
             className="h-1 flex-1"
           />
-          <span className="w-8 text-right font-mono-tech text-[9px] text-mist-2">{safeMax}</span>
+          <span className="w-8 text-right font-mono-tech text-[11px] text-mist-2">{safeMax}</span>
         </div>
       )}
-      {hint ? <p className="mt-1.5 text-[10px] leading-snug text-mist-2">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-[11px] leading-snug text-mist-2">{hint}</p> : null}
     </div>
   );
 }
@@ -280,8 +280,8 @@ export function ToggleRow({
       <span className="flex items-center gap-2">
         {icon ? <span className={cn('transition', checked ? 'text-lime' : 'text-mist-2')}>{icon}</span> : null}
         <span>
-          <span className="block text-[11px] font-medium text-[#c5cfc8]">{label}</span>
-          {description ? <span className="mt-0.5 block text-[10px] text-mist-2">{description}</span> : null}
+          <span className="block text-[12px] font-medium text-[#d3dcd0]">{label}</span>
+          {description ? <span className="mt-0.5 block text-[11px] text-mist-2">{description}</span> : null}
         </span>
       </span>
       <span
@@ -305,7 +305,7 @@ export function ToggleRow({
 /* Tombol                                                             */
 /* ------------------------------------------------------------------ */
 const buttonBase =
-  'inline-flex items-center justify-center gap-2 font-mono-tech uppercase tracking-[0.1em] transition active:scale-[0.99]';
+  'inline-flex items-center justify-center gap-2 text-[12px] font-medium tracking-[-0.005em] transition active:scale-[0.99]';
 
 export function GhostButton({
   children,
@@ -332,7 +332,7 @@ export function GhostButton({
       disabled={disabled || undefined}
       className={cn(
         buttonBase,
-        'rounded-full border px-3.5 py-2 text-[10px]',
+        'min-h-9 rounded-xl border px-3.5 py-2 text-[12px]',
         active
           ? 'border-lime/40 bg-lime/[0.1] text-lime'
           : 'border-white/12 bg-white/[0.03] text-mist hover:border-white/25 hover:bg-white/[0.07] hover:text-white',
@@ -366,7 +366,7 @@ export function SolidButton({
       title={title}
       className={cn(
         buttonBase,
-        'group rounded-full bg-lime px-4 py-2.5 text-[10px] font-semibold text-ink hover:bg-[#d6ff7f]',
+        'group min-h-9 rounded-xl bg-lime px-4 py-2 text-[12px] font-semibold text-ink shadow-[0_4px_16px_-6px_rgba(198,247,92,0.5)] hover:bg-[#d6ff7f]',
         className,
       )}
     >
@@ -383,7 +383,7 @@ export function ResetButton({ onClick, label = 'Default' }: { onClick: () => voi
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2.5 py-1.5 font-mono-tech text-[9px] uppercase tracking-[0.1em] text-mist transition hover:border-lime/40 hover:text-lime"
+      className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2.5 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.1em] text-mist transition hover:border-lime/40 hover:text-lime"
     >
       <RotateCcw size={10} />
       {label}
@@ -412,7 +412,7 @@ export function CheckLine({
       <span className={cn('mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border', tone)}>
         {state === 'ok' ? <Check size={10} strokeWidth={3} /> : <TriangleAlert size={9} strokeWidth={3} />}
       </span>
-      <span className="text-[11px] leading-snug text-[#b7c2bb]">{children}</span>
+      <span className="text-[12px] leading-relaxed text-[#c6d1ca]">{children}</span>
     </div>
   );
 }
@@ -441,7 +441,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(option.value)}
           className={cn(
             'inline-flex items-center gap-1.5 rounded-full font-mono-tech uppercase tracking-[0.08em] transition',
-            size === 'sm' ? 'px-2.5 py-1 text-[9px]' : 'px-3 py-1.5 text-[10px]',
+            size === 'sm' ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-[11.5px]',
             value === option.value ? 'bg-white/[0.1] text-white' : 'text-mist-2 hover:text-white',
           )}
         >

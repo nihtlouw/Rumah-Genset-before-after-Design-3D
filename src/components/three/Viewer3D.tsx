@@ -267,7 +267,7 @@ export function Viewer3D({
             <Compass size={12} />
           </span>
           <div>
-            <p className="font-mono-tech text-[8px] uppercase tracking-[0.16em] text-mist-2">interactive model</p>
+            <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.16em] text-mist-2">interactive model</p>
             <p className="text-[11.5px] font-medium text-[#dfe7de]">
               {mode === 'before' ? 'Eksisting / Before' : 'Usulan / After'} · skala 1:1
             </p>
@@ -277,7 +277,7 @@ export function Viewer3D({
           <button
             type="button"
             onClick={() => onPov?.('iso')}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[8px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
           >
             <Compass size={10} /> reset view
           </button>
@@ -286,7 +286,7 @@ export function Viewer3D({
             onClick={() => onToggle?.('autoRotate')}
             aria-pressed={options.autoRotate}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono-tech text-[8px] uppercase tracking-[0.08em] transition',
+              'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.08em] transition',
               options.autoRotate
                 ? 'border-steel/50 bg-steel/10 text-steel'
                 : 'border-white/10 bg-white/[0.03] text-mist hover:text-white',
@@ -301,7 +301,7 @@ export function Viewer3D({
               aria-pressed={editorOpen}
               title="Tampilkan / sembunyikan panel edit ukuran (E)"
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono-tech text-[8px] uppercase tracking-[0.08em] transition',
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.08em] transition',
                 editorOpen
                   ? 'border-lime/40 bg-lime/[0.12] text-lime'
                   : 'border-white/10 bg-white/[0.03] text-mist hover:text-white',
@@ -314,7 +314,7 @@ export function Viewer3D({
             type="button"
             onClick={toggleFull}
             title={full ? 'Keluar dari layar penuh' : 'Tampilkan model 3D dalam layar penuh'}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[8px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
           >
             {full ? <Minimize2 size={10} /> : <Maximize2 size={10} />}
             {full ? 'keluar' : 'layar penuh'}
@@ -324,7 +324,7 @@ export function Viewer3D({
 
       {/* ---------------- STRIP POV ---------------- */}
       <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-white/[0.07] px-3 py-2">
-        <span className="mr-1 hidden shrink-0 font-mono-tech text-[8px] uppercase tracking-[0.14em] text-mist-2 sm:inline">
+        <span className="mr-1 hidden shrink-0 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-mist-2 sm:inline">
           POV
         </span>
         {POV_LIST.map((item, index) => (
@@ -345,7 +345,7 @@ export function Viewer3D({
             {item.short}
           </button>
         ))}
-        <span className="ml-auto hidden shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-black/30 px-2 py-1 font-mono-tech text-[8px] uppercase tracking-[0.06em] text-mist-2 sm:inline-flex">
+        <span className="ml-auto hidden shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-black/30 px-2 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.06em] text-mist-2 sm:inline-flex">
           <Eye size={9} /> drag orbit · scroll zoom
         </span>
       </div>
@@ -376,7 +376,7 @@ export function Viewer3D({
 
         {!ready && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#0b1315]">
-            <div className="flex items-center gap-2.5 font-mono-tech text-[9px] uppercase tracking-[0.14em] text-mist">
+            <div className="flex items-center gap-2.5 font-mono-tech text-[11px] uppercase tracking-[0.14em] text-mist">
               <span className="h-3 w-3 animate-spin rounded-full border border-lime/30 border-t-lime" />
               menyiapkan model 3d
             </div>
@@ -385,10 +385,10 @@ export function Viewer3D({
 
         {/* badge kiri atas */}
         <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
-          <span className="rounded-md border border-white/10 bg-black/45 px-2 py-1 font-mono-tech text-[8px] uppercase tracking-[0.1em] text-mist backdrop-blur">
+          <span className="rounded-md border border-white/10 bg-black/45 px-2 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.1em] text-mist backdrop-blur">
             {mode === 'before' ? 'existing' : 'proposed'} · 3d
           </span>
-          <span className="rounded-md border border-lime/25 bg-lime/[0.09] px-2 py-1 font-mono-tech text-[8px] uppercase tracking-[0.1em] text-lime backdrop-blur">
+          <span className="rounded-md border border-lime/25 bg-lime/[0.09] px-2 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.1em] text-lime backdrop-blur">
             pov {activePov.short}
           </span>
         </div>
@@ -409,10 +409,10 @@ export function Viewer3D({
 
         {/* skala */}
         <div className="pointer-events-none absolute bottom-3 left-3 flex flex-col gap-1">
-          <span className="rounded-md border border-white/10 bg-black/45 px-2 py-1 font-mono-tech text-[8px] uppercase tracking-[0.08em] text-mist-2 backdrop-blur">
+          <span className="rounded-md border border-white/10 bg-black/45 px-2 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.08em] text-mist-2 backdrop-blur">
             {g.totalWidth} × {g.depth} cm · ridge {g.ridgeH}
           </span>
-          <span className="hidden rounded-md border border-white/10 bg-black/45 px-2 py-1 font-mono-tech text-[8px] uppercase tracking-[0.06em] text-mist-2 backdrop-blur sm:inline">
+          <span className="hidden rounded-md border border-white/10 bg-black/45 px-2 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.06em] text-mist-2 backdrop-blur sm:inline">
             render skematik · bukan gambar kerja
           </span>
         </div>
@@ -432,7 +432,7 @@ export function Viewer3D({
               <button
                 type="button"
                 onClick={() => setEditorOpen(true)}
-                className="absolute right-3 top-3 z-30 inline-flex items-center gap-1.5 rounded-full border border-lime/40 bg-[#0b1314]/95 px-3 py-2 font-mono-tech text-[9px] uppercase tracking-[0.08em] text-lime shadow-xl backdrop-blur transition hover:bg-lime/15"
+                className="absolute right-3 top-3 z-30 inline-flex items-center gap-1.5 rounded-full border border-lime/40 bg-[#0b1314]/95 px-3 py-2 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-lime shadow-xl backdrop-blur transition hover:bg-lime/15"
               >
                 <SlidersHorizontal size={11} /> edit ukuran
               </button>
@@ -467,8 +467,8 @@ export function Viewer3D({
               <div className="mt-2 space-y-1 border-t border-white/[0.08] pt-2">
                 {selection.dims.slice(0, 4).map((dim) => (
                   <div key={dim.label} className="flex items-baseline justify-between gap-2">
-                    <span className="text-[9px] text-mist-2">{dim.label}</span>
-                    <span className="font-mono-tech text-[9px] text-[#dce6d8]">{dim.value}</span>
+                    <span className="text-[11px] text-mist-2">{dim.label}</span>
+                    <span className="font-mono-tech text-[11px] text-[#dce6d8]">{dim.value}</span>
                   </div>
                 ))}
               </div>
@@ -477,7 +477,7 @@ export function Viewer3D({
         ) : (
           <div
             className={cn(
-              'pointer-events-none absolute bottom-3 hidden items-center gap-1.5 rounded-md border border-white/10 bg-black/40 px-2 py-1 font-mono-tech text-[8px] uppercase tracking-[0.06em] text-mist-2 backdrop-blur sm:flex',
+              'pointer-events-none absolute bottom-3 hidden items-center gap-1.5 rounded-md border border-white/10 bg-black/40 px-2 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.06em] text-mist-2 backdrop-blur sm:flex',
               full && editorOpen && editorSlot ? 'left-3' : 'right-3',
             )}
           >
@@ -514,7 +514,7 @@ export function Viewer3D({
             ↺ reset tampilan
           </button>
         )}
-        <span className="ml-auto hidden font-mono-tech text-[8px] uppercase tracking-[0.06em] text-mist-2 lg:inline">
+        <span className="ml-auto hidden font-mono-tech text-[10.5px] uppercase tracking-[0.06em] text-mist-2 lg:inline">
           {design.gensets.length} zona genset · eave {design.wallHeight} · ridge +{design.roofRise}
         </span>
         {extraToolbar ? <div className="w-full">{extraToolbar}</div> : null}

@@ -41,7 +41,7 @@ function relative(value: number) {
 export function SaveStatus({ api, compact = false }: { api: DesignsApi; compact?: boolean }) {
   if (api.dirty) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber/30 bg-amber/[0.08] px-2.5 py-1.5 font-mono-tech text-[9px] uppercase tracking-[0.08em] text-amber">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber/30 bg-amber/[0.08] px-2.5 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-amber">
         <span className="h-1 w-1 rounded-full bg-amber" />
         {compact ? 'belum disimpan' : 'Ada perubahan — belum disimpan ke versi'}
       </span>
@@ -49,14 +49,14 @@ export function SaveStatus({ api, compact = false }: { api: DesignsApi; compact?
   }
   if (api.activeVersion) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-lime/30 bg-lime/[0.08] px-2.5 py-1.5 font-mono-tech text-[9px] uppercase tracking-[0.08em] text-lime">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-lime/30 bg-lime/[0.08] px-2.5 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-lime">
         <Check size={10} />
         {compact ? 'tersimpan' : `Tersimpan · ${api.activeVersion.name}`}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[9px] uppercase tracking-[0.08em] text-mist">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist">
       <HardDriveDownload size={10} />
       {api.savedAt ? `draf tersimpan ${timeOf(api.savedAt)}` : 'draf tersimpan'}
     </span>
@@ -149,14 +149,14 @@ function VersionCard({
               {active && <DataPill tone="lime">aktif</DataPill>}
             </div>
           )}
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-tech text-[9px] uppercase tracking-[0.08em] text-mist-2">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist-2">
             <Clock3 size={9} /> {relative(version.updatedAt)}
             <span className="h-0.5 w-0.5 rounded-full bg-mist-2" />
             {g.totalWidth} × {g.depth} cm
             <span className="h-0.5 w-0.5 rounded-full bg-mist-2" />
             {m2(g.floorArea)}
           </p>
-          <p className="mt-1 font-mono-tech text-[9px] text-mist-2">
+          <p className="mt-1 font-mono-tech text-[11px] text-mist-2">
             after {version.designs.after.gensets.length} genset · {version.designs.after.columns.length} tiang · disimpan{' '}
             {dateOf(version.updatedAt)} {timeOf(version.updatedAt)}
           </p>
@@ -204,14 +204,14 @@ function VersionCard({
         <button
           type="button"
           onClick={() => api.applyVersion(version.id)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[9px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
         >
           <History size={10} /> Muat versi
         </button>
         <button
           type="button"
           onClick={() => api.saveVersion(version.name, version.id)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[9px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
           title="Timpa versi ini dengan desain yang sedang terbuka"
         >
           <Save size={10} /> Perbarui isi
@@ -221,7 +221,7 @@ function VersionCard({
   );
 }
 
-export function VersionsSection({ api }: { api: DesignsApi }) {
+export function VersionsPanel({ api }: { api: DesignsApi }) {
   const [name, setName] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -244,32 +244,23 @@ export function VersionsSection({ api }: { api: DesignsApi }) {
   };
 
   return (
-    <section id="riwayat" className="section-anchor border-t border-white/[0.07] py-14 sm:py-16 lg:py-20">
-      <SectionHead
-        index="03"
-        kicker="Simpan & riwayat · tersimpan di browser"
-        title={
-          <>
-            Setiap perubahan ukuran
-            <span className="block text-mist">bisa disimpan jadi versi.</span>
-          </>
-        }
-        description="Draf tersimpan otomatis setiap kali Anda mengubah angka. Simpan sebagai versi untuk memberi nama, kembali ke kondisi sebelumnya, atau mengunduh cadangan JSON. Semua data disimpan di browser ini (localStorage)."
-        action={
-          <>
-            <SaveStatus api={api} />
-            <GhostButton onClick={() => inputRef.current?.focus()} icon={<Save size={11} />}>
-              Simpan versi
-            </GhostButton>
-          </>
-        }
-      />
-
+    <div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[12px] text-mist">
+          Draf tersimpan otomatis di browser. Simpan versi bernama untuk menandai revisi atau alternatif desain.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <SaveStatus api={api} />
+          <GhostButton onClick={() => inputRef.current?.focus()} icon={<Save size={12} />}>
+            Simpan versi baru
+          </GhostButton>
+        </div>
+      </div>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
         {/* form simpan */}
         <div className="flex flex-col gap-4">
           <div className="rounded-2xl border border-white/10 bg-[#0d1517] p-4">
-            <p className="font-mono-tech text-[8px] uppercase tracking-[0.12em] text-mist-2">Simpan sebagai versi baru</p>
+            <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-mist-2">Simpan sebagai versi baru</p>
             <div className="mt-2 flex items-center gap-2">
               <input
                 ref={inputRef}
@@ -283,13 +274,13 @@ export function VersionsSection({ api }: { api: DesignsApi }) {
                 Simpan
               </SolidButton>
             </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-mist-2">
+            <p className="mt-2 text-[11.5px] leading-relaxed text-mist-2">
               Menyimpan snapshot <span className="text-[#dfe7dd]">BEFORE + AFTER</span> saat ini. Nama boleh dikosongkan —
               sistem memberi nama otomatis.
             </p>
 
             <div className="mt-3 border-t border-white/[0.07] pt-3">
-              <p className="font-mono-tech text-[8px] uppercase tracking-[0.12em] text-mist-2">Perbarui versi aktif</p>
+              <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-mist-2">Perbarui versi aktif</p>
               {api.activeVersion ? (
                 <button
                   type="button"
@@ -303,14 +294,14 @@ export function VersionsSection({ api }: { api: DesignsApi }) {
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-[11px] font-medium text-[#e6ede2]">{api.activeVersion.name}</span>
-                    <span className="block font-mono-tech text-[9px] uppercase tracking-[0.08em] text-mist-2">
+                    <span className="block font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist-2">
                       {api.dirty ? 'ada perubahan — klik untuk menyimpan' : `tersimpan ${timeOf(api.activeVersion.updatedAt)}`}
                     </span>
                   </span>
                   <Save size={13} className={api.dirty ? 'text-amber' : 'text-lime'} />
                 </button>
               ) : (
-                <p className="mt-2 rounded-lg border border-white/[0.07] bg-black/20 px-3 py-2 text-[10px] leading-relaxed text-mist-2">
+                <p className="mt-2 rounded-lg border border-white/[0.07] bg-black/20 px-3 py-2 text-[11.5px] leading-relaxed text-mist-2">
                   Belum ada versi aktif. Draf saat ini tetap tersimpan otomatis
                   {api.savedAt ? ` (${timeOf(api.savedAt)})` : ''}.
                 </p>
@@ -329,14 +320,14 @@ export function VersionsSection({ api }: { api: DesignsApi }) {
                   anchor.click();
                   window.setTimeout(() => URL.revokeObjectURL(url), 1200);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-2 font-mono-tech text-[9px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-2 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
               >
                 <Download size={10} /> Ekspor semua
               </button>
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-2 font-mono-tech text-[9px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-2 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
               >
                 <Upload size={10} /> Impor
               </button>
@@ -353,10 +344,10 @@ export function VersionsSection({ api }: { api: DesignsApi }) {
           {/* status & tips */}
           <div className="rounded-2xl border border-white/[0.08] bg-[#0b1214] p-4">
             <div className="flex items-center justify-between">
-              <p className="font-mono-tech text-[8px] uppercase tracking-[0.12em] text-mist-2">Cara kerja penyimpanan</p>
+              <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-mist-2">Cara kerja penyimpanan</p>
               <HardDriveDownload size={12} className="text-mist-2" />
             </div>
-            <ul className="mt-2 space-y-2 text-[10px] leading-relaxed text-mist">
+            <ul className="mt-2 space-y-2 text-[11.5px] leading-relaxed text-mist">
               <li className="flex gap-2">
                 <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-lime" />
                 <span>
@@ -387,7 +378,7 @@ export function VersionsSection({ api }: { api: DesignsApi }) {
         {/* daftar versi */}
         <div className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="font-mono-tech text-[9px] uppercase tracking-[0.12em] text-mist-2">
+            <p className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-mist-2">
               {api.versions.length} versi tersimpan
             </p>
             <div className="flex items-center gap-1.5">
@@ -402,7 +393,7 @@ export function VersionsSection({ api }: { api: DesignsApi }) {
                 <History size={16} />
               </span>
               <p className="mt-3 text-[12px] font-medium text-[#dfe7da]">Belum ada versi tersimpan</p>
-              <p className="mx-auto mt-1 max-w-sm text-[10px] leading-relaxed text-mist-2">
+              <p className="mx-auto mt-1 max-w-sm text-[11.5px] leading-relaxed text-mist-2">
                 Ubah ukuran di panel editor, lalu tekan <b className="text-lime">Simpan</b> di kanan atas untuk membuat versi
                 pertama. Draf Anda sekarang sudah tersimpan otomatis.
               </p>
@@ -416,6 +407,20 @@ export function VersionsSection({ api }: { api: DesignsApi }) {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+export function VersionsSection({ api }: { api: DesignsApi }) {
+  return (
+    <section id="riwayat" className="section-anchor border-t border-white/[0.07] py-14">
+      <SectionHead
+        index="03"
+        kicker="Simpan & riwayat"
+        title="Riwayat versi desain"
+        description="Simpan snapshot BEFORE + AFTER untuk kembali ke kondisi sebelumnya atau mengunduh cadangan JSON."
+      />
+      <VersionsPanel api={api} />
     </section>
   );
 }

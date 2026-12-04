@@ -75,7 +75,7 @@ export function ConceptNotes() {
       ))}
 
       <div className="rounded-2xl border border-lime/25 bg-lime/[0.05] p-4 md:col-span-2">
-        <h4 className="font-mono-tech text-[9px] uppercase tracking-[0.12em] text-lime">Asumsi yang dipakai (dapat diubah di editor)</h4>
+        <h4 className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-lime">Asumsi yang dipakai (dapat diubah di editor)</h4>
         <p className="mt-1.5 text-[11px] leading-relaxed text-[#c8d3c2]">
           Tinggi dinding 300 cm, tinggi naik atap 140 cm (bubungan ±440 cm, kemiringan ±26°), tritisan 50 cm, ukuran tiang 30 × 30 cm,
           tinggi genset existing 180 cm & genset baru 220 cm (di atas pondasi 30 cm), pintu 90 × 210 cm, tinggi dinding perluasan 265 cm
@@ -121,10 +121,10 @@ export function QuantityTable({ before, after }: { before: Design; after: Design
         <table className="w-full min-w-[560px] text-left">
           <thead>
             <tr className="border-b border-white/[0.08] bg-black/25">
-              <th className="px-3 py-2.5 font-mono-tech text-[8px] uppercase tracking-[0.12em] text-mist-2">Item</th>
-              <th className="px-3 py-2.5 font-mono-tech text-[8px] uppercase tracking-[0.12em] text-mist-2">Before</th>
-              <th className="px-3 py-2.5 font-mono-tech text-[8px] uppercase tracking-[0.12em] text-lime/80">After</th>
-              <th className="px-3 py-2.5 font-mono-tech text-[8px] uppercase tracking-[0.12em] text-mist-2">Selisih</th>
+              <th className="px-3 py-2.5 font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-mist-2">Item</th>
+              <th className="px-3 py-2.5 font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-mist-2">Before</th>
+              <th className="px-3 py-2.5 font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-lime/80">After</th>
+              <th className="px-3 py-2.5 font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-mist-2">Selisih</th>
             </tr>
           </thead>
           <tbody>
@@ -139,7 +139,7 @@ export function QuantityTable({ before, after }: { before: Design; after: Design
           </tbody>
         </table>
       </div>
-      <p className="border-t border-white/[0.08] bg-black/20 px-3 py-2 font-mono-tech text-[9px] uppercase tracking-[0.06em] text-mist-2">
+      <p className="border-t border-white/[0.08] bg-black/20 px-3 py-2 font-mono-tech text-[11px] uppercase tracking-[0.06em] text-mist-2">
         Luas perluasan: {m2(a.addedArea)} · kemiringan atap {fmt(a.pitchDeg, 1)}° · satuan cm
       </p>
     </div>

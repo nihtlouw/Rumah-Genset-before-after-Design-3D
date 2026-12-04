@@ -202,6 +202,146 @@ function GensetUnit({
 }
 
 /* ------------------------------------------------------------------ */
+/* Unit APAR (tabung + valve + bracket dinding + papan tanda)         */
+/* ------------------------------------------------------------------ */
+function AparUnit({
+  apar,
+  selected,
+  onSelect,
+  showLabels,
+  X,
+  Z,
+  totalWidth,
+  depth,
+  mainX0,
+}: {
+  apar: Design['apars'][number];
+  selected: boolean;
+  onSelect: SceneSelection;
+  showLabels: boolean;
+  X: (v: number) => number;
+  Z: (v: number) => number;
+  totalWidth: number;
+  depth: number;
+  mainX0: number;
+}) {
+  // Orientasi menghadap ke ruangan berdasarkan dinding terdekat.
+  const candidates = [
+    { wall: 'back' as const, dist: apar.z, rotY: 0 }, // dinding z=0 → normal +Z
+    { wall: 'front' as const, dist: depth - apar.z, rotY: Math.PI }, // dinding z=depth → normal -Z
+    { wall: 'left' as const, dist: apar.x < mainX0 ? apar.x : apar.x - mainX0, rotY: Math.PI / 2 }, // normal +X
+    { wall: 'right' as const, dist: totalWidth - apar.x, rotY: -Math.PI / 2 }, // normal -X
+  ].sort((a, b) => a.dist - b.dist);
+  const nearest = candidates[0];
+
+  // Posisi tabung sedikit di depan muka dinding (~12 cm ke arah ruangan).
+  const wallInset = 13;
+  let wx = apar.x;
+  let wz = apar.z;
+  if (nearest.wall === 'back') wz = Math.max(wallInset, apar.z);
+  else if (nearest.wall === 'front') wz = Math.min(depth - wallInset, apar.z);
+  else if (nearest.wall === 'left') wx = Math.max((apar.x < mainX0 ? 0 : mainX0) + wallInset, apar.x);
+  else wx = Math.min(totalWidth - wallInset, apar.x);
+
+  const isCo2 = apar.media === 'CO2';
+  const bodyH = isCo2 ? 0.62 : 0.48;
+  const radius = isCo2 ? 0.075 : 0.085;
+  // mountHeight = tinggi pegangan/valve dari lantai.
+  const handleY = apar.mountHeight / 100;
+  const baseY = Math.max(0.08, handleY - bodyH - 0.1);
+
+  return (
+    <group
+      position={[X(wx), 0, Z(wz)]}
+      rotation={[0, nearest.rotY, 0]}
+      onClick={(event) => {
+        event.stopPropagation();
+        onSelect(apar.id);
+      }}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = 'auto';
+      }}
+    >
+      {/* bracket dinding */}
+      <mesh position={[0, baseY + bodyH * 0.55, -0.09]}>
+        <boxGeometry args={[0.16, bodyH * 0.7, 0.02]} />
+        <meshStandardMaterial color="#252d2b" metalness={0.5} roughness={0.5} />
+      </mesh>
+      {/* badan tabung */}
+      <mesh position={[0, baseY + bodyH / 2, 0]} castShadow>
+        <cylinderGeometry args={[radius, radius, bodyH, 18]} />
+        <meshStandardMaterial
+          color={isCo2 ? '#b01f1f' : '#c62828'}
+          roughness={0.38}
+          metalness={0.25}
+          emissive={selected ? ACCENT : '#000000'}
+          emissiveIntensity={selected ? 0.25 : 0}
+        />
+      </mesh>
+      {/* bahu tabung */}
+      <mesh position={[0, baseY + bodyH + 0.02, 0]} castShadow>
+        <sphereGeometry args={[radius, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#c62828" roughness={0.38} metalness={0.25} />
+      </mesh>
+      {/* valve & handle */}
+      <mesh position={[0, baseY + bodyH + radius * 0.8 + 0.03, 0]}>
+        <cylinderGeometry args={[0.016, 0.016, 0.05, 10]} />
+        <meshStandardMaterial color="#c4a24a" metalness={0.8} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, handleY, 0.015]}>
+        <boxGeometry args={[0.075, 0.014, 0.05]} />
+        <meshStandardMaterial color="#1e2422" metalness={0.5} roughness={0.5} />
+      </mesh>
+      {/* selang / corong */}
+      {isCo2 ? (
+        <mesh position={[0.05, baseY + bodyH + 0.06, 0.06]} rotation={[Math.PI / 2.6, 0, 0]}>
+          <coneGeometry args={[0.035, 0.11, 12]} />
+          <meshStandardMaterial color="#161b1a" roughness={0.7} />
+        </mesh>
+      ) : (
+        <mesh position={[-radius - 0.015, baseY + bodyH * 0.7, 0.025]} rotation={[0, 0, 0.18]}>
+          <cylinderGeometry args={[0.01, 0.01, bodyH * 0.75, 8]} />
+          <meshStandardMaterial color="#161b1a" roughness={0.8} />
+        </mesh>
+      )}
+      {/* papan tanda APAR di atas dinding */}
+      <mesh position={[0, handleY + 0.32, -0.082]}>
+        <boxGeometry args={[0.2, 0.2, 0.012]} />
+        <meshStandardMaterial color="#c62828" roughness={0.7} />
+      </mesh>
+      <mesh position={[0, handleY + 0.32, -0.074]}>
+        <boxGeometry args={[0.13, 0.028, 0.004]} />
+        <meshBasicMaterial color="#f6f4ec" />
+      </mesh>
+      <mesh position={[0, handleY + 0.29, -0.074]}>
+        <cylinderGeometry args={[0.022, 0.022, 0.055, 10]} />
+        <meshBasicMaterial color="#f6f4ec" />
+      </mesh>
+
+      {selected && (
+        <mesh position={[0, baseY + bodyH / 2, 0]}>
+          <cylinderGeometry args={[radius + 0.04, radius + 0.04, bodyH + 0.18, 18]} />
+          <meshBasicMaterial color={ACCENT} transparent opacity={0.2} depthWrite={false} />
+        </mesh>
+      )}
+      {showLabels && (
+        <SceneLabel
+          position={[0, handleY + 0.55, 0]}
+          title={`${apar.label} · ${apar.media === 'CO2' ? 'CO₂' : 'ABC'} ${apar.capacityKg} kg`}
+          subtitle={`t.${apar.mountHeight}`}
+          tone="#e05252"
+          distanceFactor={10}
+        />
+      )}
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* SCENE                                                              */
 /* ------------------------------------------------------------------ */
 export function Building({
@@ -665,11 +805,23 @@ export function Building({
         <Drum position={[X(72), 0, Z(d.depth - 96)]} color="#a8493e" label={options.showLabels ? 'drum oli' : undefined} />
         <Drum position={[X(72), 0, Z(d.depth - 176)]} color="#3c7f8b" />
         <MaterialsBench position={[X(g.totalWidth - 92), 0, Z(58)]} />
-        <mesh position={[X(g.totalWidth - 48), 0.42, Z(d.depth - 42)]} castShadow>
-          <cylinderGeometry args={[0.13, 0.15, 0.84, 14]} />
-          <meshStandardMaterial color="#b83f33" roughness={0.5} />
-        </mesh>
       </group>
+
+      {/* ---------------- APAR (digerakkan data tata letak) ---------------- */}
+      {(d.apars ?? []).map((apar) => (
+        <AparUnit
+          key={apar.id}
+          apar={apar}
+          selected={selectedId === apar.id}
+          onSelect={pick}
+          showLabels={options.showLabels}
+          X={X}
+          Z={Z}
+          totalWidth={g.totalWidth}
+          depth={d.depth}
+          mainX0={g.mainX0}
+        />
+      ))}
 
       {/* ---------------- UKURAN 3D ---------------- */}
       {options.showDimensions && (

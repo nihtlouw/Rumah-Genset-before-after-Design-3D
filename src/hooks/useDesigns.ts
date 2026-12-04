@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Design, Variant } from '../types';
-import { DEFAULT_DESIGNS } from '../data/defaults';
+import type { Design, PdfSettings, ProjectMeta, Variant } from '../types';
+import { DEFAULT_DESIGNS, DEFAULT_PDF_SETTINGS, DEFAULT_PROJECT_META } from '../data/defaults';
+import { derive } from '../lib/geometry';
 
 /* ------------------------------------------------------------------ */
 /* Penyimpanan                                                        */
@@ -13,6 +14,8 @@ import { DEFAULT_DESIGNS } from '../data/defaults';
 export const DRAFT_KEY = 'rumah-genset.draft.v3';
 export const VERSIONS_KEY = 'rumah-genset.versions.v3';
 const ACTIVE_KEY = 'rumah-genset.activeVersion.v3';
+export const PROJECT_META_KEY = 'rumah-genset.project.v1';
+export const PDF_SETTINGS_KEY = 'rumah-genset.pdf.v1';
 const LEGACY_KEYS = ['rumah-genset-designs-v2', 'rumah-genset-designs-v1'];
 
 export type Designs = Record<Variant, Design>;
@@ -49,8 +52,10 @@ function normalize(raw: unknown): Designs | null {
       extension: { ...base.extension, ...(src.extension ?? {}) },
       door: { ...base.door, ...(src.door ?? {}) },
       fence: { ...base.fence, ...(src.fence ?? {}) },
-      columns: Array.isArray(src.columns) ? src.columns : base.columns,
-      gensets: Array.isArray(src.gensets) ? src.gensets : base.gensets,
+      columns: Array.isArray(src.columns) ? src.columns : clone(base.columns),
+      gensets: Array.isArray(src.gensets) ? src.gensets : clone(base.gensets),
+      apars: Array.isArray(src.apars) ? src.apars : clone(base.apars),
+      serviceClearance: isNum(src.serviceClearance) ? Math.max(0, src.serviceClearance) : base.serviceClearance,
       notes: Array.isArray(src.notes) ? src.notes : base.notes,
     };
   };
@@ -96,6 +101,16 @@ function loadVersions(): DesignVersion[] {
   }
 }
 
+function loadStored<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return { ...fallback, ...(JSON.parse(raw) as Partial<T>) };
+  } catch {
+    return fallback;
+  }
+}
+
 const serialize = (designs: Designs) => JSON.stringify(designs);
 const newId = () => `v-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const stamp = () =>
@@ -121,6 +136,13 @@ export function useDesigns() {
   });
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [lastAction, setLastAction] = useState<{ tone: 'ok' | 'warn'; text: string; at: number } | null>(null);
+  const [projectMeta, setProjectMeta] = useState<ProjectMeta>(() =>
+    loadStored(PROJECT_META_KEY, DEFAULT_PROJECT_META),
+  );
+  const [pdfSettings, setPdfSettingsState] = useState<PdfSettings>(() => {
+    const stored = loadStored(PDF_SETTINGS_KEY, DEFAULT_PDF_SETTINGS);
+    return { ...stored, sheets: { ...DEFAULT_PDF_SETTINGS.sheets, ...(stored.sheets ?? {}) } };
+  });
 
   const activeVersion = useMemo(
     () => versions.find((version) => version.id === activeVersionId) ?? null,
@@ -147,6 +169,37 @@ export function useDesigns() {
     }, 350);
     return () => window.clearTimeout(timer);
   }, [designs]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PROJECT_META_KEY, JSON.stringify(projectMeta));
+    } catch {
+      /* ignore */
+    }
+  }, [projectMeta]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PDF_SETTINGS_KEY, JSON.stringify(pdfSettings));
+    } catch {
+      /* ignore */
+    }
+  }, [pdfSettings]);
+
+  const updateProjectMeta = useCallback((patch: Partial<ProjectMeta>) => {
+    setProjectMeta((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const updatePdfSettings = useCallback(
+    (patch: Partial<Omit<PdfSettings, 'sheets'>> & { sheets?: Partial<PdfSettings['sheets']> }) => {
+    setPdfSettingsState((prev) => ({
+      ...prev,
+      ...patch,
+      sheets: patch.sheets ? { ...prev.sheets, ...patch.sheets } : prev.sheets,
+    }));
+    },
+    [],
+  );
 
   /* --- versi aktif tetap tersimpan antar reload ------------------------- */
   useEffect(() => {
@@ -201,6 +254,10 @@ export function useDesigns() {
           extension: { ...d.extension, width: newWidth },
           columns: d.columns.map((c) => (c.x >= oldExt ? { ...c, x: c.x + delta } : c)),
           gensets: d.gensets.map((g) => (g.x >= oldExt ? { ...g, x: g.x + delta } : g)),
+          apars: (d.apars ?? []).map((a) => ({
+            ...a,
+            x: Math.min(d.width + newExt - 10, Math.max(10, a.x + (a.x >= oldExt ? delta : 0))),
+          })),
           door:
             (d.door.wall === 'front' || d.door.wall === 'back') && d.door.offset >= oldExt
               ? { ...d.door, offset: d.door.offset + delta }
@@ -216,11 +273,16 @@ export function useDesigns() {
       update(variant, (d) => {
         if (d.extension.enabled === enabled) return d;
         const delta = enabled ? d.extension.width : -d.extension.width;
+        const nextWidth = derive({ ...d, extension: { ...d.extension, enabled } }).totalWidth;
         return {
           ...d,
           extension: { ...d.extension, enabled },
           columns: d.columns.map((c) => ({ ...c, x: Math.max(0, c.x + delta) })),
           gensets: d.gensets.map((g) => ({ ...g, x: Math.max(0, g.x + delta) })),
+          apars: (d.apars ?? []).map((a) => ({
+            ...a,
+            x: Math.min(nextWidth - 10, Math.max(10, a.x + delta)),
+          })),
           door:
             d.door.wall === 'front' || d.door.wall === 'back'
               ? { ...d.door, offset: Math.max(0, d.door.offset + delta) }
@@ -339,19 +401,21 @@ export function useDesigns() {
         unit: 'cm',
         exportedAt: new Date().toISOString(),
         activeVersionId,
+        projectMeta,
         designs,
         versions,
       },
       null,
       2,
     );
-  }, [activeVersionId, designs, versions]);
+  }, [activeVersionId, projectMeta, designs, versions]);
 
   const importProject = useCallback(
     (json: string) => {
       const parsed = JSON.parse(json) as {
         designs?: unknown;
         versions?: DesignVersion[];
+        projectMeta?: Partial<ProjectMeta>;
         before?: unknown;
         after?: unknown;
       };
@@ -359,6 +423,9 @@ export function useDesigns() {
       const draft = normalize(parsed.designs ?? parsed);
       if (!draft) throw new Error('Format tidak valid — harus berisi data BEFORE dan AFTER.');
       setDesigns(draft);
+      if (parsed.projectMeta && typeof parsed.projectMeta === 'object') {
+        setProjectMeta({ ...DEFAULT_PROJECT_META, ...parsed.projectMeta });
+      }
       if (Array.isArray(parsed.versions)) {
         setVersions(
           parsed.versions
@@ -387,6 +454,10 @@ export function useDesigns() {
     dirty,
     savedAt,
     lastAction,
+    projectMeta,
+    updateProjectMeta,
+    pdfSettings,
+    updatePdfSettings,
     update,
     patch,
     setExtensionWidth,

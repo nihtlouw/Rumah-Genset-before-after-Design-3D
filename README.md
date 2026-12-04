@@ -1,7 +1,14 @@
-# Rumah Genset — Desain 2D & 3D Interaktif (Before / After)
+# Rumah Genset Studio — Tata Letak 2D/3D & Dokumen PDF Teknis (Before / After)
 
-Aplikasi web interaktif untuk membandingkan desain **Rumah Genset BEFORE (existing)** dan
-**AFTER (rencana)** — lengkap dengan denah 2D, tampak & potongan, serta model 3D yang bisa diputar.
+Aplikasi web interaktif untuk menyusun dan membandingkan desain **Rumah Genset BEFORE (existing)**
+dan **AFTER (rencana)** — lengkap dengan denah 2D yang bisa digeser, tampak & potongan, model 3D,
+pemeriksaan koordinasi otomatis, serta **Studio PDF** untuk menerbitkan dokumen **tata letak genset**,
+**tata letak APAR (K3)**, gambar arsitektur, dan lembar verifikasi lapangan berkop perusahaan.
+
+> **Batas penggunaan:** seluruh gambar dan pemeriksaan otomatis adalah **dokumen konsep / koordinasi**,
+> bukan *shop drawing* tersertifikasi atau persetujuan kepatuhan regulasi otomatis. Ukuran lapangan,
+> manual pabrikan genset, perhitungan struktur, serta kajian K3/HSE wajib diverifikasi oleh pihak
+> berwenang sebelum pelaksanaan.
 
 ## 🌐 Akses online (GitHub Pages)
 
@@ -26,27 +33,58 @@ menulis hasil build siap-saji (satu file, JS & CSS inline) ke **dua tempat**:
 - (Opsional) Jika ingin memakai pipeline Actions penuh: **Settings → Pages → Source: GitHub Actions**.
   Workflow sudah menyiapkan job deploy untuk itu.
 
-## ✨ Isi aplikasi
+## ✨ Ruang kerja (4 alur berbasis tugas)
 
-Halaman tunggal dengan enam bagian bernomor (nav di header bisa diklik):
+Navigasi utama disederhanakan dari 6 bagian scroll panjang menjadi **4 ruang kerja**, dengan ringkasan
+metrik & stepper `1 Atur Tata Letak → 2 Cek 3D & K3 → 3 Unduh PDF` di bagian atas:
 
-| # | Bagian | Isi |
+| # | Ruang kerja | Isi |
 | --- | --- | --- |
-| 00 | Ringkasan | axonometri skematik, statistik footprint/luas/atap datar, alur survey → 2D → 3D |
-| 01 | Denah & tampak | denah terukur (drag tiang/genset), toggle dimensi detail, mode bandingkan, detail elemen terpilih, cek desain otomatis, catatan lapangan, 4 tampak + potongan A-A |
-| 02 | Model 3D | render studio gelap: grid & tapak beton bertekstur, atap spandek berprofil, rangka baja + gording, louver, genset lengkap (pondasi, panel, cerobong), label pill & garis ukur, kompas orientasi; 8 POV, toggle layer, klik elemen untuk ukuran, layar penuh |
-| 03 | Simpan & riwayat | status draf, simpan versi baru, perbarui versi aktif, daftar versi (muat, ganti nama, duplikat, unduh, hapus), ekspor/impor JSON |
-| 04 | Before–After | dua denah berdampingan + tabel perubahan utama |
-| 05 | Data & ukuran | rekap angka before/after, tabel kuantitas, catatan konsep & asumsi |
+| 1 | **Tata Letak** (`#denah`) | Sub-mode **Denah Umum**, **Tata Letak Genset**, **Tata Letak APAR**, dan **Tampak & Potongan**. Genset, tiang, dan APAR dapat digeser (snap 5 cm). Panel kanan memiliki dua tab: **Edit ukuran** dan **Cek desain**. Tersedia perbandingan Before–After berdampingan (`V`) dan tombol **Jadikan PDF** yang langsung membuka lembar terkait. |
+| 2 | **Model 3D** (`#model`) | Render studio gelap: atap spandek pelana, atap datar perluasan, rangka baja + gording, louver, genset lengkap (pondasi, panel, cerobong), dan **APAR 3D** yang mengikuti posisi, media, serta tinggi pasang dari data. 8 POV, toggle layer, klik elemen untuk mengedit ukuran, layar penuh. |
+| 3 | **Dokumen PDF** (`#dokumen`) | **Studio PDF**: formulir kop perusahaan & pengesahan, pilihan skenario, kertas A4/A3 landscape, skala ISO otomatis/tetap, mode hitam-putih, preset paket lembar, pratinjau vektor langsung dengan zoom 70–220%, unduh `.pdf` multi-halaman, atau cetak lewat dialog browser. |
+| 4 | **Data & Versi** (`#data`) | Tiga tab: **Bandingkan Before–After** (`#banding`), **Rekap Kuantitas & Asumsi** (`#data`), dan **Riwayat Versi** (`#riwayat`: simpan/muat/ganti nama/duplikat/ekspor/impor JSON). |
 
-Panel **editor ukuran** menempel di samping model 3D dengan 8 bagian yang bisa dibuka satu per satu
-(akordeon): klik **01** untuk mengedit bangunan utama saja, **02** untuk perluasan & atap datar, dst.
-Ada chip **01–08** untuk lompat cepat, tombol **sebelumnya / berikutnya** di bawah panel, dan tombol
-**semua** bila ingin membuka seluruh bagian sekaligus.
+Panel **editor ukuran** tampil langsung di samping denah 2D maupun model 3D dalam 7 kelompok akordeon
+(**01 Bangunan**, **02 Perluasan & Atap**, **03 Genset**, **04 APAR & K3**, **05 Tiang struktur**, **06 Pintu & pagar**,
+**07 Catatan & cadangan data**). Klik objek di denah/3D akan otomatis membuka bagian editor yang sesuai.
 
-Saat model 3D dibuka **layar penuh**, panel edit ukuran ikut muncul sebagai **panel mengambang** di
-sisi kanan kanvas dan bisa disembunyikan/dimunculkan lewat tombol **editor** di header viewer,
-tombol **edit ukuran** di kanvas, atau pintasan **E**.
+Saat model 3D dibuka **layar penuh**, panel edit ukuran tetap tersedia sebagai **panel mengambang** di
+sisi kanan kanvas dan bisa disembunyikan/dimunculkan lewat tombol **editor**, **edit ukuran**, atau **E**.
+
+## 📄 Katalog lembar PDF teknis
+
+Semua lembar PDF dan pratinjau layar memakai **satu mesin vektor bersama** (`src/lib/technical/`), sehingga
+pratinjau SVG, unduhan jsPDF (vektor + teks dapat dicari), dan cetak browser selalu identik.
+
+| Kode | Judul lembar | Isi utama |
+| --- | --- | --- |
+| **TL-01** | Tata Letak Genset & Ruang Servis | Denah terukur, zona servis genset, rantai dimensi eksterior/interior, jadwal genset (P×L×T, as X;Z, jarak bebas Ki/Ka/Bl/Dp termasuk tiang), catatan pondasi & jarak minimum, arah utara & bar skala. |
+| **K3-01** | Tata Letak APAR & Akses Evakuasi | Titik APAR, jalur akses/evakuasi ke pintu, jadwal APAR (tag, media, kg, as X;Z, tinggi pegangan, jarak ke pintu), catatan K3/proteksi kebakaran, arah utara & bar skala. |
+| **A-01** | Denah Umum Bangunan | Denah keseluruhan dengan dimensi bangunan, perluasan, pintu, dan kolom tanpa fokus jadwal khusus. |
+| **A-02** | Tampak Depan & Belakang | Elevasi berskala dengan ketinggian dinding, tritisan (*eave*), puncak atap (*ridge*), bukaan pintu, dan cerobong. |
+| **A-03** | Tampak Kiri, Kanan & Potongan A-A | Elevasi samping serta potongan melintang atap pelana + atap datar perluasan dan ruang bebas di atas genset. |
+| **R-01** | Ringkasan Teknis & Verifikasi Lapangan (NTS) | Hasil pemeriksaan desain (`AK`, `BG`, `GS`, `AP`), tabel kuantitas before/after, asumsi konsep, dan **checklist verifikasi lapangan** dengan kolom paraf. |
+
+Detail kop & skala:
+- Kop perusahaan memuat logo inisial otomatis, nama perusahaan, proyek, lokasi, nomor dokumen, revisi,
+  tanggal, kolom **Disusun / Diperiksa / Disetujui**, serta stempel status (`Draf Konsep`, `Review Internal`,
+  `Disetujui Lapangan`, atau `Perlu Perbaikan` bila masih ada error).
+- Skala mengikuti seri **ISO 5455** (`1:20, 1:25, 1:50, 1:75, 1:100, 1:150, 1:200, 1:250`). Mode **Otomatis (pas kertas)**
+  memilih skala terbesar yang muat — contoh default: **A4** denah `1:75` & tampak `1:100`; **A3** denah `1:50` & tampak `1:75`.
+  Bila skala tetap yang dipilih tidak muat, aplikasi menurunkannya ke skala standar terdekat dan menampilkan pemberitahuan.
+- Nama file otomatis: `<NOMOR_DOKUMEN>_TATA-LETAK_<BEFORE|AFTER>_REV-<REV>.pdf`.
+- Status **Disetujui Lapangan** dikunci bila masih ada error pemeriksaan desain.
+
+## 🔍 Pemeriksaan koordinasi otomatis
+
+Mesin aturan bersama (`src/lib/checks.ts`) menandai **error** (merah) dan **perhatian** (kuning) untuk:
+- **Akses (`AK`)**: posisi pintu dalam dinding, ruang kepala di bawah atap, dan zona bebas 60 cm di depan pintu.
+- **Bangunan (`BG`)**: tinggi atap datar perluasan terhadap dinding utama dan batas posisi tiang.
+- **Genset (`GS`)**: benturan dengan tiang/keluar tapak, ruang bebas atap (`<0` error, `<15 cm` perhatian),
+  jarak servis 4 sisi terhadap dinding/tiang/unit lain (target dapat diatur, default 100 cm; `<50 cm` error).
+- **APAR (`AP`)**: minimal 1 titik, posisi dalam tapak, label unik, bebas dari genset/pondasi (`<50 cm` error),
+  tiang (`<18 cm`), bukaan pintu (`<45 cm`), tinggi pegangan `90–125 cm`, dan jarak ke pintu `≤600 cm`.
 
 ### 💾 Menyimpan perubahan ukuran
 
@@ -55,13 +93,16 @@ tombol **edit ukuran** di kanvas, atau pintasan **E**.
 - **Versi bernama** — tombol **Simpan** di header / `Ctrl`/`Cmd + S` menyimpan snapshot
   `BEFORE + AFTER`; jika ada versi aktif, tombol berubah menjadi **Perbarui**.
 - Versi aktif tetap diingat setelah reload, dan bisa dimuat, diganti nama, diduplikat, atau dihapus
-  di bagian **Riwayat**.
-- **Ekspor / impor JSON** untuk cadangan atau pindah browser. Kunci penyimpanan:
-  `rumah-genset.draft.v3`, `rumah-genset.versions.v3`, `rumah-genset.activeVersion.v3`.
+  di tab **Riwayat Versi**.
+- **Ekspor / impor JSON** mencakup desain, daftar versi, versi aktif, dan `projectMeta` (kop perusahaan).
+  Format lama `{ before, after }` tetap dapat diimpor.
+- Kunci penyimpanan `localStorage`: `rumah-genset.draft.v3`, `rumah-genset.versions.v3`,
+  `rumah-genset.activeVersion.v3`, `rumah-genset.project.v1`, `rumah-genset.pdf.v1`.
 
 ### ⌨️ Pintasan
 
-`B` before · `A` after · `V` bandingkan · `1`–`6` lompat antar bagian · `Ctrl`/`Cmd + S` simpan versi · `E` tampilkan/sembunyikan editor saat layar penuh.
+`1` Tata Letak · `2` Model 3D · `3` Dokumen PDF · `4` Data & Versi · `B` before · `A` after ·
+`V` bandingkan denah · `Ctrl`/`Cmd + S` simpan/perbarui versi · `E` tampilkan/sembunyikan editor saat 3D layar penuh.
 
 ## 🔑 Poin desain penting (AFTER)
 
@@ -103,13 +144,11 @@ Workflow: [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.
 Karena `vite-plugin-singlefile` dipakai, hasil build berupa satu file HTML sehingga tidak ada
 masalah path aset di subfolder GitHub Pages.
 
-### Cetak gambar / PDF
+### Mengunduh / mencetak PDF perusahaan
 
-Pilih skenario **Before** atau **After**, lalu tekan **Cetak gambar / PDF**. Hasilnya hanya gambar skenario aktif: denah,
-tampak depan, belakang, samping kiri, dan samping kanan, masing-masing pada satu
-lembar A4 landscape (total lima lembar), termasuk dimensi dan keterangan pembacaan. Mode banding tidak mencetak dua skenario sekaligus; pilih dan
-cetak masing-masing skenario secara terpisah. Di dialog cetak pilih **A4**,
-**landscape**, dan **Save as PDF / Simpan sebagai PDF** jika ingin menyimpan file;
-matikan header dan footer browser bila diperlukan. Denah menyesuaikan ukuran
-halaman dan **tidak memiliki skala numerik**: gunakan angka dimensi, bukan penggaris.
-Gambar ini adalah konsep dan harus diverifikasi di lapangan sebelum pelaksanaan.
+1. Buka ruang kerja **Dokumen PDF** (tombol **Buat PDF** di header, **Jadikan PDF** di Tata Letak, atau tekan `3`).
+2. Isi kop perusahaan, nomor dokumen, revisi, serta nama penyusun/pemeriksa/penyetuju.
+3. Pilih skenario (**Before / After**), ukuran kertas (**A4 / A3** landscape), skala (disarankan **Otomatis**),
+   dan lembar yang dibutuhkan — misalnya preset **Paket K3** (`TL-01` + `K3-01` + `R-01`) atau **Semua** (6 lembar).
+4. Periksa pratinjau vektor per halaman, lalu klik **Unduh PDF** (file `.pdf` vektor dari `jspdf`)
+   atau **Cetak** (memakai lembar SVG yang sama persis; pada dialog browser matikan header/footer bawaan).

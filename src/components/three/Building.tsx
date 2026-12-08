@@ -183,7 +183,7 @@ function GensetUnit({
         </mesh>
       </group>
 
-      {showLabels && (
+      {(showLabels || selected) && (
         <SceneLabel
           position={[0, base + h + 0.45, d / 2 + 0.05]}
           title={isNew ? 'Genset baru' : 'Existing'}
@@ -328,7 +328,7 @@ function AparUnit({
           <meshBasicMaterial color={ACCENT} transparent opacity={0.2} depthWrite={false} />
         </mesh>
       )}
-      {showLabels && (
+      {(showLabels || selected) && (
         <SceneLabel
           position={[0, handleY + 0.55, 0]}
           title={`${apar.label} · ${apar.media === 'CO2' ? 'CO₂' : 'ABC'} ${apar.capacityKg} kg`}
@@ -533,7 +533,7 @@ export function Building({
               />
               <Edges color={selected ? ACCENT : '#1d3033'} threshold={30} />
             </mesh>
-            {options.showLabels && (column.isNew || selected) && (
+            {((options.showLabels && column.isNew) || selected) && (
               <SceneLabel
                 position={[0, height + 0.22, 0]}
                 title={column.label}
@@ -713,7 +713,7 @@ export function Building({
               />
             </group>
           ))}
-          {options.showLabels && (
+          {(options.showLabels || selectedId === 'canopy') && (
             <SceneLabel
               position={[X((g.canopy.x0 + g.canopy.x1) / 2), canopyY + 0.34, Z(g.roofZ1 - 55)]}
               title="Atap datar perluasan"
@@ -881,7 +881,7 @@ export function Building({
               color={ACCENT}
             />
           )}
-          {d.gensets.map((unit) => (
+          {d.gensets.map((unit) => (selectedId === unit.id || options.showLabels) && (
             <group key={`measure-${unit.id}`}>
               <Measure
                 a={[X(unit.x), H(unit.foundationH + unit.h) + 0.05, Z(unit.z)]}
@@ -920,16 +920,18 @@ export function Building({
                 />
               );
             })()}
-          <Measure
-            a={[X(d.columns[0]?.x ?? 0) - 0.34, 0.04, Z((d.columns[0]?.z ?? 0) - 40)]}
-            b={[X(d.columns[0]?.x ?? 0) + 0.1, 0.04, Z((d.columns[0]?.z ?? 0) - 40)]}
-            label={`kolom ${d.columns[0]?.size ?? 30}×${d.columns[0]?.size ?? 30}`}
-            color={STEEL_LIGHT}
-          />
+          {(options.showLabels || selectedId === d.columns[0]?.id) && (
+            <Measure
+              a={[X(d.columns[0]?.x ?? 0) - 0.34, 0.04, Z((d.columns[0]?.z ?? 0) - 40)]}
+              b={[X(d.columns[0]?.x ?? 0) + 0.1, 0.04, Z((d.columns[0]?.z ?? 0) - 40)]}
+              label={`kolom ${d.columns[0]?.size ?? 30}×${d.columns[0]?.size ?? 30}`}
+              color={STEEL_LIGHT}
+            />
+          )}
         </group>
       )}
 
-      {extW > 0 && options.showLabels && (
+      {extW > 0 && (options.showLabels || selectedId === 'canopy') && (
         <SceneLabel
           position={[X(g.ext / 2), 0.32, Z(d.depth * 0.86)]}
           title={`Area perluasan ${g.ext} cm`}

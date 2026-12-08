@@ -3,11 +3,12 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { Vector3 } from 'three';
-import { Compass, Eye, Info, Layers3, Maximize2, Minimize2, RotateCw, Ruler, SlidersHorizontal, Tag, X } from 'lucide-react';
+import { Compass, Eye, Layers3, Maximize2, Minimize2, RotateCw, Ruler, SlidersHorizontal, Tag, X } from 'lucide-react';
 import type { Design, POV, Variant, ViewOptions } from '../../types';
 import { derive } from '../../lib/geometry';
 import { cn } from '../../utils/cn';
 import { Building, Context } from './Building';
+import { HelpPopover } from '../ui';
 
 export interface PovRequest {
   pov: POV;
@@ -185,6 +186,7 @@ export function Viewer3D({
   onSelect,
   selection,
   editorSlot,
+  present = false,
   className = '',
   extraToolbar,
 }: {
@@ -200,6 +202,8 @@ export function Viewer3D({
   selection?: ViewerSelection | null;
   /** panel editor yang bisa mengambang saat layar penuh */
   editorSlot?: ReactNode;
+  /** mode presentasi: sembunyikan kontrol sekunder & perbesar kanvas */
+  present?: boolean;
   className?: string;
   extraToolbar?: ReactNode;
 }) {
@@ -213,15 +217,15 @@ export function Viewer3D({
     const onChange = () => {
       const isFull = !!document.fullscreenElement;
       setFull(isFull);
-      if (isFull) setEditorOpen(true);
+      if (isFull && editorSlot && !present) setEditorOpen(true);
     };
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
-  }, []);
+  }, [editorSlot, present]);
 
   /* pintasan E untuk menyembunyikan / memunculkan editor saat layar penuh */
   useEffect(() => {
-    if (!full) return;
+    if (!full || !editorSlot) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
@@ -233,7 +237,7 @@ export function Viewer3D({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [full]);
+  }, [full, editorSlot]);
 
   const toggleFull = () => {
     if (document.fullscreenElement) void document.exitFullscreen?.();
@@ -244,117 +248,109 @@ export function Viewer3D({
   const g = derive(design);
 
   const toggles: { key: keyof ViewOptions; label: string; icon: ReactNode }[] = [
-    { key: 'showDimensions', label: 'Ukuran', icon: <Ruler size={11} /> },
-    { key: 'showLabels', label: 'Label', icon: <Tag size={11} /> },
-    { key: 'showRoof', label: options.showRoof ? 'Atap tertutup' : 'Atap dibuka', icon: <Layers3 size={11} /> },
-    { key: 'transparentWalls', label: 'Dinding transparan', icon: <Eye size={11} /> },
-    { key: 'showContext', label: 'Lingkungan', icon: <Layers3 size={11} /> },
+    { key: 'showDimensions', label: 'Ukuran', icon: <Ruler size={12} /> },
+    { key: 'showLabels', label: 'Label', icon: <Tag size={12} /> },
+    { key: 'showRoof', label: options.showRoof ? 'Atap tertutup' : 'Atap dibuka', icon: <Layers3 size={12} /> },
+    { key: 'transparentWalls', label: 'Transparan', icon: <Eye size={12} /> },
+    { key: 'showContext', label: 'Konteks', icon: <Layers3 size={12} /> },
   ];
+
+  const topBtn =
+    'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] border border-white/10 bg-control px-2.5 text-[11.5px] text-mist transition hover:border-white/20 hover:text-white';
+  const topBtnActive = 'border-white/25 bg-white/[0.1] text-white';
 
   return (
     <div
       ref={wrapRef}
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b1214] shadow-[0_30px_80px_-55px_rgba(0,0,0,1)]',
+        'surface-card relative overflow-hidden',
         full && 'flex h-screen w-screen flex-col rounded-none border-0 bg-ink',
         className,
       )}
     >
-      {/* ---------------- CHROME ATAS ---------------- */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] px-3.5 py-2.5">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-6 w-6 items-center justify-center rounded-md border border-lime/25 bg-lime/10 text-lime">
-            <Compass size={12} />
+      {/* ---------------- SATU BAR ATAS: judul · POV · aksi ---------------- */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.07] px-3.5 py-2.5">
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-[10px] border border-white/10 bg-control text-mist">
+            <Compass size={13} />
           </span>
-          <div>
-            <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.16em] text-mist-2">interactive model</p>
-            <p className="text-[11.5px] font-medium text-[#dfe7de]">
-              {mode === 'before' ? 'Eksisting / Before' : 'Usulan / After'} · skala 1:1
-            </p>
-          </div>
+          <p className="text-[12.5px] font-medium text-[#e8efe4]">
+            {mode === 'before' ? 'Before · Eksisting' : 'After · Usulan'}
+          </p>
         </div>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onPov?.('iso')}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
-          >
-            <Compass size={10} /> reset view
-          </button>
+
+        <div
+          role="tablist"
+          aria-label="Sudut pandang 3D"
+          className="no-scrollbar order-3 flex w-full items-center gap-0.5 overflow-x-auto rounded-[10px] border border-white/[0.08] bg-control p-1 lg:order-none lg:mx-1 lg:w-auto lg:flex-1"
+        >
+          {POV_LIST.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={request.pov === item.id}
+              title={item.hint}
+              onClick={() => onPov?.(item.id)}
+              className={cn(
+                'shrink-0 rounded-[10px] px-2.5 py-1 text-[11.5px] capitalize transition',
+                request.pov === item.id ? 'bg-white/[0.12] text-white' : 'text-mist-2 hover:text-white',
+              )}
+            >
+              {item.short.toLowerCase()}
+            </button>
+          ))}
+        </div>
+
+        <div className="ml-auto flex items-center gap-1">
+          {!present && (
+            <button type="button" onClick={() => onPov?.('iso')} className={topBtn} title="Kembali ke tampilan isometrik">
+              <Compass size={12} />
+              <span className="hidden sm:inline">Reset</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onToggle?.('autoRotate')}
             aria-pressed={options.autoRotate}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.08em] transition',
-              options.autoRotate
-                ? 'border-steel/50 bg-steel/10 text-steel'
-                : 'border-white/10 bg-white/[0.03] text-mist hover:text-white',
-            )}
+            className={cn(topBtn, options.autoRotate && topBtnActive)}
+            title="Putar model otomatis"
           >
-            <RotateCw size={10} className={options.autoRotate ? 'animate-spin' : ''} /> auto
+            <RotateCw size={12} className={options.autoRotate ? 'animate-spin' : ''} />
+            <span className="hidden sm:inline">Putar</span>
           </button>
           {full && editorSlot ? (
             <button
               type="button"
               onClick={() => setEditorOpen((value) => !value)}
               aria-pressed={editorOpen}
-              title="Tampilkan / sembunyikan panel edit ukuran (E)"
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.08em] transition',
-                editorOpen
-                  ? 'border-lime/40 bg-lime/[0.12] text-lime'
-                  : 'border-white/10 bg-white/[0.03] text-mist hover:text-white',
-              )}
+              title="Tampilkan / sembunyikan editor (E)"
+              className={cn(topBtn, editorOpen && topBtnActive)}
             >
-              <SlidersHorizontal size={10} /> editor
+              <SlidersHorizontal size={12} /> Editor
             </button>
           ) : null}
           <button
             type="button"
             onClick={toggleFull}
-            title={full ? 'Keluar dari layar penuh' : 'Tampilkan model 3D dalam layar penuh'}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
+            title={full ? 'Keluar dari layar penuh' : 'Layar penuh'}
+            className={topBtn}
           >
-            {full ? <Minimize2 size={10} /> : <Maximize2 size={10} />}
-            {full ? 'keluar' : 'layar penuh'}
+            {full ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+            <span className="hidden sm:inline">{full ? 'Keluar' : 'Layar penuh'}</span>
           </button>
         </div>
-      </div>
-
-      {/* ---------------- STRIP POV ---------------- */}
-      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-white/[0.07] px-3 py-2">
-        <span className="mr-1 hidden shrink-0 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-mist-2 sm:inline">
-          POV
-        </span>
-        {POV_LIST.map((item, index) => (
-          <button
-            key={item.id}
-            type="button"
-            title={item.hint}
-            aria-pressed={request.pov === item.id}
-            onClick={() => onPov?.(item.id)}
-            className={cn(
-              'shrink-0 rounded-full border px-2.5 py-1.5 font-mono-tech text-[8.5px] uppercase tracking-[0.07em] transition',
-              request.pov === item.id
-                ? 'border-lime/60 bg-lime/[0.13] text-lime'
-                : 'border-transparent text-mist-2 hover:border-white/10 hover:bg-white/[0.04] hover:text-white',
-            )}
-          >
-            <span className="mr-1.5 opacity-45">{String(index + 1).padStart(2, '0')}</span>
-            {item.short}
-          </button>
-        ))}
-        <span className="ml-auto hidden shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-black/30 px-2 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.06em] text-mist-2 sm:inline-flex">
-          <Eye size={9} /> drag orbit · scroll zoom
-        </span>
       </div>
 
       {/* ---------------- KANVAS ---------------- */}
       <div
         className={cn(
           'relative w-full bg-[radial-gradient(ellipse_at_55%_18%,#1b2b2b_0%,#0d1618_46%,#080e10_100%)]',
-          full ? 'min-h-0 flex-1' : 'h-[380px] sm:h-[470px] xl:h-[540px]',
+          full
+            ? 'min-h-0 flex-1'
+            : present
+              ? 'h-[420px] sm:h-[520px] xl:h-[600px]'
+              : 'h-[380px] sm:h-[470px] xl:h-[540px]',
         )}
       >
         <Canvas
@@ -370,50 +366,43 @@ export function Viewer3D({
             <CameraRig request={request} design={design} autoRotate={options.autoRotate} />
             <CompassSync needleRef={needleRef} />
             <Context design={design} show={options.showContext} />
-            <Building design={design} options={options} selectedId={selectedId ?? null} onSelect={onSelect} />
+            <Building design={design} options={present ? { ...options, showLabels: false } : options} selectedId={selectedId ?? null} onSelect={onSelect} />
           </Suspense>
         </Canvas>
 
         {!ready && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#0b1315]">
-            <div className="flex items-center gap-2.5 font-mono-tech text-[11px] uppercase tracking-[0.14em] text-mist">
-              <span className="h-3 w-3 animate-spin rounded-full border border-lime/30 border-t-lime" />
-              menyiapkan model 3d
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-surface-2">
+            <div className="flex items-center gap-2.5 text-[12px] text-mist">
+              <span className="h-3 w-3 animate-spin rounded-full border border-white/25 border-t-white" />
+              Menyiapkan model 3D…
             </div>
           </div>
         )}
 
-        {/* badge kiri atas */}
-        <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
-          <span className="rounded-md border border-white/10 bg-black/45 px-2 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.1em] text-mist backdrop-blur">
-            {mode === 'before' ? 'existing' : 'proposed'} · 3d
-          </span>
-          <span className="rounded-md border border-lime/25 bg-lime/[0.09] px-2 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.1em] text-lime backdrop-blur">
-            pov {activePov.short}
+        {/* satu penanda POV di kiri atas */}
+        <div className="pointer-events-none absolute left-3 top-3">
+          <span className="rounded-[10px] border border-white/10 bg-ink/60 px-2.5 py-1 text-[11px] text-mist backdrop-blur">
+            {activePov.label}
           </span>
         </div>
 
         {/* kompas */}
-        <div className="pointer-events-none absolute right-3 top-3 flex flex-col items-center gap-1">
-          <div className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/40 backdrop-blur">
+        <div className="pointer-events-none absolute right-3 top-3">
+          <div className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-ink/55 backdrop-blur">
             <div ref={needleRef} className="absolute inset-0">
               <svg viewBox="0 0 44 44" className="h-full w-full">
                 <path d="M22 6 L26 22 L22 19 L18 22 Z" fill="#c6f75c" />
                 <path d="M22 38 L18 22 L22 25 L26 22 Z" fill="#93a3a3" opacity="0.5" />
               </svg>
             </div>
-            <span className="absolute -top-1 font-mono-tech text-[7px] text-mist-2">N</span>
+            <span className="absolute -top-1 font-mono-tech text-[8px] text-mist">N</span>
           </div>
-          <span className="font-mono-tech text-[7.5px] uppercase tracking-[0.1em] text-mist-2">orientasi</span>
         </div>
 
-        {/* skala */}
-        <div className="pointer-events-none absolute bottom-3 left-3 flex flex-col gap-1">
-          <span className="rounded-md border border-white/10 bg-black/45 px-2 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.08em] text-mist-2 backdrop-blur">
-            {g.totalWidth} × {g.depth} cm · ridge {g.ridgeH}
-          </span>
-          <span className="hidden rounded-md border border-white/10 bg-black/45 px-2 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.06em] text-mist-2 backdrop-blur sm:inline">
-            render skematik · bukan gambar kerja
+        {/* satu penanda ukuran di kiri bawah */}
+        <div className="pointer-events-none absolute bottom-3 left-3">
+          <span className="rounded-[10px] border border-white/10 bg-ink/60 px-2.5 py-1 font-mono-tech text-[11px] text-mist backdrop-blur">
+            {g.totalWidth} × {g.depth} cm · puncak {g.ridgeH}
           </span>
         </div>
 
@@ -432,93 +421,94 @@ export function Viewer3D({
               <button
                 type="button"
                 onClick={() => setEditorOpen(true)}
-                className="absolute right-3 top-3 z-30 inline-flex items-center gap-1.5 rounded-full border border-lime/40 bg-[#0b1314]/95 px-3 py-2 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-lime shadow-xl backdrop-blur transition hover:bg-lime/15"
+                className="absolute right-3 top-3 z-30 inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-white/15 bg-[#0e1618]/95 px-3 text-[12px] font-medium text-[#e8efe4] shadow-xl backdrop-blur transition hover:bg-white/10"
               >
-                <SlidersHorizontal size={11} /> edit ukuran
+                <SlidersHorizontal size={12} /> Edit ukuran
               </button>
             ) : null}
           </>
         ) : null}
 
         {/* kartu elemen terpilih */}
-        {selection ? (
+        {selection && (
           <div
             className={cn(
-              'absolute bottom-3 z-20 w-[236px] max-w-[calc(100%-24px)] rounded-xl border border-lime/25 bg-[#0a1314]/95 p-3 shadow-2xl backdrop-blur-md',
+              'absolute bottom-3 z-20 w-[248px] max-w-[calc(100%-24px)] rounded-[16px] border border-white/10 bg-[#0e1618]/95 p-3.5 shadow-2xl backdrop-blur-md',
               full && editorOpen && editorSlot ? 'left-3' : 'right-3',
             )}
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-mono-tech text-[7.5px] uppercase tracking-[0.14em] text-lime">elemen terpilih</p>
-                <p className="mt-1 truncate text-[12px] font-medium leading-tight text-[#eaf0e5]">{selection.title}</p>
-                <p className="mt-0.5 font-mono-tech text-[8.5px] leading-relaxed text-mist-2">{selection.meta}</p>
+                <p className="text-[11px] text-mist-2">Elemen terpilih</p>
+                <p className="mt-0.5 truncate text-[12.5px] font-medium leading-tight text-[#eaf0e5]">{selection.title}</p>
+                <p className="mt-0.5 font-mono-tech text-[11px] leading-relaxed text-mist-2">{selection.meta}</p>
               </div>
               <button
                 type="button"
                 aria-label="Tutup detail"
                 onClick={() => onSelect?.(null)}
-                className="rounded-full p-1 text-mist-2 transition hover:bg-white/10 hover:text-white"
+                className="rounded-[10px] p-1 text-mist-2 transition hover:bg-white/10 hover:text-white"
               >
-                <X size={11} />
+                <X size={12} />
               </button>
             </div>
             {selection.dims?.length ? (
               <div className="mt-2 space-y-1 border-t border-white/[0.08] pt-2">
-                {selection.dims.slice(0, 4).map((dim) => (
+                {selection.dims.slice(0, 3).map((dim) => (
                   <div key={dim.label} className="flex items-baseline justify-between gap-2">
-                    <span className="text-[11px] text-mist-2">{dim.label}</span>
-                    <span className="font-mono-tech text-[11px] text-[#dce6d8]">{dim.value}</span>
+                    <span className="text-[11.5px] text-mist-2">{dim.label}</span>
+                    <span className="font-mono-tech text-[11.5px] text-[#dce6d8]">{dim.value}</span>
                   </div>
                 ))}
               </div>
             ) : null}
           </div>
-        ) : (
-          <div
-            className={cn(
-              'pointer-events-none absolute bottom-3 hidden items-center gap-1.5 rounded-md border border-white/10 bg-black/40 px-2 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.06em] text-mist-2 backdrop-blur sm:flex',
-              full && editorOpen && editorSlot ? 'left-3' : 'right-3',
-            )}
-          >
-            <Info size={9} /> klik elemen untuk ukuran
-          </div>
         )}
       </div>
 
-      {/* ---------------- FOOTER TOGGLE ---------------- */}
-      <div className="flex flex-wrap items-center gap-1.5 border-t border-white/[0.07] px-3 py-2.5">
-        {toggles.map((toggle) => (
-          <button
-            key={toggle.key}
-            type="button"
-            aria-pressed={options[toggle.key]}
-            onClick={() => onToggle?.(toggle.key)}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono-tech text-[8.5px] uppercase tracking-[0.06em] transition',
-              options[toggle.key]
-                ? 'border-lime/30 bg-lime/[0.08] text-lime'
-                : 'border-white/10 bg-white/[0.02] text-mist-2 hover:text-white',
-            )}
-          >
-            {toggle.icon}
-            {toggle.label}
-          </button>
-        ))}
-        {onReset && (
-          <button
-            type="button"
-            onClick={onReset}
-            className="rounded-full border border-white/10 px-2.5 py-1.5 font-mono-tech text-[8.5px] uppercase tracking-[0.06em] text-mist-2 transition hover:border-lime/40 hover:text-lime"
-          >
-            ↺ reset tampilan
-          </button>
-        )}
-        <span className="ml-auto hidden font-mono-tech text-[10.5px] uppercase tracking-[0.06em] text-mist-2 lg:inline">
-          {design.gensets.length} zona genset · eave {design.wallHeight} · ridge +{design.roofRise}
-        </span>
-        {extraToolbar ? <div className="w-full">{extraToolbar}</div> : null}
-      </div>
+      {/* ---------------- BAR TAMPILAN (disembunyikan saat Presentasi) ---------------- */}
+      {(!present || extraToolbar) && (
+        <div className="flex flex-wrap items-center gap-1 border-t border-white/[0.07] px-3 py-2">
+          {!present &&
+            toggles.map((toggle) => (
+              <button
+                key={toggle.key}
+                type="button"
+                aria-pressed={options[toggle.key]}
+                onClick={() => onToggle?.(toggle.key)}
+                className={cn(
+                  'inline-flex h-8 items-center gap-1.5 rounded-[10px] border px-2.5 text-[11.5px] transition',
+                  options[toggle.key]
+                    ? 'border-white/20 bg-white/[0.07] text-[#e8efe4]'
+                    : 'border-transparent text-mist-2 hover:border-white/10 hover:text-white',
+                )}
+              >
+                {toggle.icon}
+                {toggle.label}
+              </button>
+            ))}
+          {!present && onReset && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="inline-flex h-8 items-center rounded-[10px] px-2.5 text-[11.5px] text-mist-2 transition hover:bg-white/[0.05] hover:text-white"
+            >
+              ↺ Tampilan awal
+            </button>
+          )}
+          <div className="ml-auto flex items-center">
+            <HelpPopover
+              title="Navigasi model 3D"
+              items={[
+                'Tarik untuk memutar sudut pandang; scroll atau cubit untuk zoom.',
+                'Klik elemen bangunan untuk melihat dimensi utamanya.',
+                'Gunakan Layar penuh lalu tekan E untuk membuka atau menutup editor.',
+              ]}
+            />
+          </div>
+          {extraToolbar ? <div className="w-full">{extraToolbar}</div> : null}
+        </div>
+      )}
     </div>
   );
 }

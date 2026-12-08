@@ -35,19 +35,28 @@ menulis hasil build siap-saji (satu file, JS & CSS inline) ke **dua tempat**:
 
 ## ✨ Ruang kerja (4 alur berbasis tugas)
 
-Navigasi utama disederhanakan dari 6 bagian scroll panjang menjadi **4 ruang kerja**, dengan ringkasan
-metrik & stepper `1 Atur Tata Letak → 2 Cek 3D & K3 → 3 Unduh PDF` di bagian atas:
+Navigasi utama menggunakan **4 ruang kerja**. Di atas kanvas hanya ada satu baris proyek ringkas:
+judul + meta dokumen, satu strip fakta inline (ukuran, luas, jumlah genset/APAR, status cek desain),
+satu status autosave inline, dan satu saklar **Before / After** global yang juga menentukan skenario PDF.
+Setiap layar memiliki **satu CTA utama berwarna lime**: **Buat PDF** di header, atau **Unduh PDF** di Studio PDF.
 
 | # | Ruang kerja | Isi |
 | --- | --- | --- |
-| 1 | **Tata Letak** (`#denah`) | Sub-mode **Denah Umum**, **Tata Letak Genset**, **Tata Letak APAR**, dan **Tampak & Potongan**. Genset, tiang, dan APAR dapat digeser (snap 5 cm). Panel kanan memiliki dua tab: **Edit ukuran** dan **Cek desain**. Tersedia perbandingan Before–After berdampingan (`V`) dan tombol **Jadikan PDF** yang langsung membuka lembar terkait. |
-| 2 | **Model 3D** (`#model`) | Render studio gelap: atap spandek pelana, atap datar perluasan, rangka baja + gording, louver, genset lengkap (pondasi, panel, cerobong), dan **APAR 3D** yang mengikuti posisi, media, serta tinggi pasang dari data. 8 POV, toggle layer, klik elemen untuk mengedit ukuran, layar penuh. |
-| 3 | **Dokumen PDF** (`#dokumen`) | **Studio PDF**: formulir kop perusahaan & pengesahan, pilihan skenario, kertas A4/A3 landscape, skala ISO otomatis/tetap, mode hitam-putih, preset paket lembar, pratinjau vektor langsung dengan zoom 70–220%, unduh `.pdf` multi-halaman, atau cetak lewat dialog browser. |
-| 4 | **Data & Versi** (`#data`) | Tiga tab: **Bandingkan Before–After** (`#banding`), **Rekap Kuantitas & Asumsi** (`#data`), dan **Riwayat Versi** (`#riwayat`: simpan/muat/ganti nama/duplikat/ekspor/impor JSON). |
+| 1 | **Tata Letak** (`#denah`) | Sub-mode **Denah Umum**, **Tata Letak Genset**, **Tata Letak APAR**, dan **Tampak & Potongan**. Genset, tiang, dan APAR dapat digeser (snap 5 cm). Denah di-fit ke tinggi viewport agar utuh satu layar; strip tipis di bawahnya menampilkan legenda + panduan `?`, atau nama elemen terpilih + maksimal 3 ukuran kunci. Panel samping sejajar kanvas berisi dua tab: **Ukuran** dan **Cek desain**. Perbandingan Before–After berdampingan tersedia lewat **Bandingkan** (`V`); tombol **Buat PDF** otomatis memfokuskan lembar sesuai sub-mode aktif. |
+| 2 | **Model 3D** (`#model`) | Render studio gelap: atap spandek pelana, atap datar perluasan, rangka baja + gording, louver, genset lengkap (pondasi, panel, cerobong), dan **APAR 3D** yang mengikuti posisi, media, serta tinggi pasang dari data. Satu bar atas berisi judul + 8 POV + Reset/Putar/Layar penuh; bar bawah memuat toggle tampilan & panduan `?`. Label besar nonaktif secara default — klik elemen untuk melihat label dan ukuran detailnya, atau aktifkan toggle **Label**. |
+| 3 | **Dokumen PDF** (`#dokumen`) | **Studio PDF**: kartu **Kop Dokumen** (pengesahan dapat dilipat), kartu **Format & Lembar** (skenario mengikuti saklar Before/After global, kertas A4/A3 landscape, skala ISO otomatis/tetap, hitam-putih, preset paket lembar), dan bar aksi tipis berisi status cek + **Unduh PDF** + ikon cetak. Pratinjau vektor dinavigasi hanya lewat **tab lembar**, dengan zoom 70–220% dan layar penuh. |
+| 4 | **Data & Versi** (`#data`) | Tiga tab: **Perbandingan** (`#banding`: denah Before–After + tabel perubahan utama tanpa panel bersarang), **Kuantitas & Catatan** (`#data`: ringkasan ukuran, tabel kuantitas, editor **Catatan desain lembar R-01**, serta dasar survei & asumsi yang dapat dilipat), dan **Versi & Cadangan** (`#riwayat`: simpan/muat/perbarui/ganti nama/duplikat/hapus versi, ekspor/impor JSON, reset skenario aktif atau semua). |
 
-Panel **editor ukuran** tampil langsung di samping denah 2D maupun model 3D dalam 7 kelompok akordeon
-(**01 Bangunan**, **02 Perluasan & Atap**, **03 Genset**, **04 APAR & K3**, **05 Tiang struktur**, **06 Pintu & pagar**,
-**07 Catatan & cadangan data**). Klik objek di denah/3D akan otomatis membuka bagian editor yang sesuai.
+Panel **Ukuran & Posisi** tampil di samping denah 2D maupun model 3D dalam **6 kelompok akordeon** (satu terbuka)
+(**01 Bangunan & atap utama**, **02 Perluasan sisi kiri**, **03 Genset & ruang servis**, **04 APAR & K3**,
+**05 Tiang struktur**, **06 Pintu & pagar**). Klik objek di denah/3D otomatis membuka bagian editor yang sesuai.
+
+**Mode Presentasi** (`P`, tersedia di Tata Letak & Model 3D) menyembunyikan editor dan kontrol sekunder untuk
+kebutuhan showcase ke klien: kanvas diperbesar, label 3D besar ditekan, sementara Before/After, fakta kunci,
+Bandingkan, dan **Buat PDF** tetap dapat diakses. Preferensi disimpan di `rumah-genset.ui.presentasi.v1`.
+
+Token tampilan distandarkan ke **3 warna permukaan** (`ink #070c0d`, `surface #0e1618`, `control #131e21`
+dengan `surface-2 #0b1214` untuk area bertingkat) dan **2 radius** (`16px` kartu, `10px` kontrol).
 
 Saat model 3D dibuka **layar penuh**, panel edit ukuran tetap tersedia sebagai **panel mengambang** di
 sisi kanan kanvas dan bisa disembunyikan/dimunculkan lewat tombol **editor**, **edit ukuran**, atau **E**.
@@ -90,10 +99,10 @@ Mesin aturan bersama (`src/lib/checks.ts`) menandai **error** (merah) dan **perh
 
 - **Autosave draf** — setiap perubahan angka (termasuk drag tiang/genset di denah) langsung
   disimpan ke `localStorage` setelah ±350 ms, jadi tetap ada setelah reload.
-- **Versi bernama** — tombol **Simpan** di header / `Ctrl`/`Cmd + S` menyimpan snapshot
-  `BEFORE + AFTER`; jika ada versi aktif, tombol berubah menjadi **Perbarui**.
-- Versi aktif tetap diingat setelah reload, dan bisa dimuat, diganti nama, diduplikat, atau dihapus
-  di tab **Riwayat Versi**.
+- **Versi bernama** — **Data & Versi → Versi & Cadangan → Simpan** atau `Ctrl`/`Cmd + S` menyimpan snapshot
+  `BEFORE + AFTER`; versi aktif dapat diperbarui lewat tombol **Perbarui isi versi aktif**.
+- Versi aktif tetap diingat setelah reload, dan bisa dimuat, diganti nama, diduplikat, diunduh, atau dihapus
+  di tab **Versi & Cadangan** — satu-satunya pusat versi, ekspor/impor JSON, dan reset desain.
 - **Ekspor / impor JSON** mencakup desain, daftar versi, versi aktif, dan `projectMeta` (kop perusahaan).
   Format lama `{ before, after }` tetap dapat diimpor.
 - Kunci penyimpanan `localStorage`: `rumah-genset.draft.v3`, `rumah-genset.versions.v3`,
@@ -102,7 +111,8 @@ Mesin aturan bersama (`src/lib/checks.ts`) menandai **error** (merah) dan **perh
 ### ⌨️ Pintasan
 
 `1` Tata Letak · `2` Model 3D · `3` Dokumen PDF · `4` Data & Versi · `B` before · `A` after ·
-`V` bandingkan denah · `Ctrl`/`Cmd + S` simpan/perbarui versi · `E` tampilkan/sembunyikan editor saat 3D layar penuh.
+`V` bandingkan denah · `P` Mode Presentasi / Mode Edit · `Ctrl`/`Cmd + S` simpan/perbarui versi ·
+`E` tampilkan/sembunyikan editor saat 3D layar penuh · `Esc` tutup popover panduan.
 
 ## 🔑 Poin desain penting (AFTER)
 
@@ -162,9 +172,10 @@ akan menghasilkan deployment produksi baru, dan setiap branch/PR mendapat URL pr
 
 ### Mengunduh / mencetak PDF perusahaan
 
-1. Buka ruang kerja **Dokumen PDF** (tombol **Buat PDF** di header, **Jadikan PDF** di Tata Letak, atau tekan `3`).
-2. Isi kop perusahaan, nomor dokumen, revisi, serta nama penyusun/pemeriksa/penyetuju.
-3. Pilih skenario (**Before / After**), ukuran kertas (**A4 / A3** landscape), skala (disarankan **Otomatis**),
+1. Pilih skenario **Before / After** di baris proyek, lalu buka **Dokumen PDF** lewat tombol **Buat PDF** di header
+   (dari sub-mode Denah/Genset/APAR/Tampak otomatis memfokuskan lembar terkait) atau tekan `3`.
+2. Isi kop perusahaan, nomor dokumen, revisi, serta nama penyusun/pemeriksa/penyetuju di **Pengesahan (opsional)**.
+3. Pilih ukuran kertas (**A4 / A3** landscape), skala (disarankan **Otomatis (ISO)**),
    dan lembar yang dibutuhkan — misalnya preset **Paket K3** (`TL-01` + `K3-01` + `R-01`) atau **Semua** (6 lembar).
 4. Periksa pratinjau vektor per halaman, lalu klik **Unduh PDF** (file `.pdf` vektor dari `jspdf`)
-   atau **Cetak** (memakai lembar SVG yang sama persis; pada dialog browser matikan header/footer bawaan).
+   atau ikon **cetak** (memakai lembar SVG yang sama persis; pada dialog browser matikan header/footer bawaan).

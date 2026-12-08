@@ -14,6 +14,8 @@ interface Props {
   printView?: boolean;
   /** Fokus tampilan: semua elemen, ruang servis genset, atau APAR & jalur akses */
   layer?: Exclude<PlanLayer, 'elevations'>;
+  /** Batasi tinggi denah mengikuti --plan-svg-h agar utuh dalam satu layar (rasio & presisi drag tetap terjaga) */
+  fitViewport?: boolean;
 }
 
 type DragState =
@@ -31,6 +33,7 @@ export function FloorPlan({
   compact = false,
   printView = false,
   layer = 'all',
+  fitViewport = false,
 }: Props) {
   const g = derive(design);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -47,7 +50,7 @@ export function FloorPlan({
   const padL = Math.max(260, -fenceX + 200, design.door.wall === 'left' ? doorReach : 0);
   const padR = Math.max(230, design.door.wall === 'right' ? doorReach : 0);
   const padT = Math.max(190, design.door.wall === 'back' ? doorReach : 0);
-  const padB = Math.max(compact ? 190 : 260, design.door.wall === 'front' ? doorReach : 0);
+  const padB = Math.max(compact ? 170 : 195, design.door.wall === 'front' ? doorReach : 0);
   const vb = {
     x: -padL,
     y: -padT,
@@ -172,7 +175,9 @@ export function FloorPlan({
     return `${startX},${g.depth / 2} ${startX},${dc.z} ${endX},${dc.z}`;
   })();
 
-  return (
+  const extLabelY = g.ext < 200 ? g.depth * 0.24 : g.depth / 2;
+
+  const drawing = (
     <svg
       ref={svgRef}
       viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
@@ -201,13 +206,13 @@ export function FloorPlan({
           <rect x={0} y={0} width={g.ext} height={g.depth} fill="#e7e6c6" opacity={0.75} />
           <rect x={0} y={0} width={g.ext} height={g.depth} fill={pat('hatchLight')} opacity={0.45} />
           <text
-            x={g.ext / 2 - 8}
-            y={g.depth / 2}
+            x={g.ext / 2}
+            y={extLabelY}
             fontSize={fs - 2}
             fill="#8a6a1f"
             textAnchor="middle"
             fontWeight={700}
-            transform={`rotate(-90 ${g.ext / 2 - 8} ${g.depth / 2})`}
+            transform={`rotate(-90 ${g.ext / 2} ${extLabelY})`}
           >
             AREA PERLUASAN {g.ext} cm
           </text>
@@ -430,6 +435,8 @@ export function FloorPlan({
       {/* tiang */}
       {design.columns.map((c) => {
         const sel = selectedId === c.id;
+        const inNarrowExt = isAfter && g.ext < 200 && c.x + c.size / 2 <= g.ext + 1;
+        const colLabel = inNarrowExt ? c.label.replace(/\s*\(Baru\)\s*$/i, '') : c.label;
         return (
           <g
             key={c.id}
@@ -453,7 +460,7 @@ export function FloorPlan({
               fill={c.isNew ? '#a8612b' : '#202a27'}
               textAnchor={c.x < g.totalWidth / 2 ? 'start' : 'end'}
             >
-              {c.label}
+              {colLabel}
             </text>
           </g>
         );
@@ -614,42 +621,15 @@ export function FloorPlan({
         <text y={-34} fontSize={fs - 4} textAnchor="middle" fontWeight={700} fill="#202a27">U (asumsi)</text>
       </g>
 
-      {/* blok judul ringkas */}
-      {!compact && (
-        <g transform={`translate(${-padL + 20}, ${g.depth + 190})`} pointerEvents="none">
-          <rect x={0} y={0} width={vb.w - 40} height={60} fill="#202a27" rx={6} />
-          <text x={16} y={25} fontSize={fs + 1} fill="#fff" fontWeight={700}>
-            {isGensetLayer ? 'TATA LETAK GENSET & RUANG SERVIS' : isAparLayer ? 'TATA LETAK APAR & JALUR EVAKUASI' : `DENAH ${design.title.toUpperCase()}`}
-          </text>
-          <text x={16} y={48} fontSize={fs - 3} fill="#c8cbbd">
-            Satuan: cm • Luas lantai {g.floorArea.toFixed(2)} m² • Tiang {design.columns.length} bh • Genset {design.gensets.length} unit • APAR {apars.length} titik • Skala menyesuaikan layar
-          </text>
-          <g transform={`translate(${Math.max(16, vb.w - 520)}, 14)`} fontSize={fs - 4} fill="#fff">
-            {isAparLayer ? (
-              <>
-                <circle cx={8} cy={7} r={7} fill="#c62828" />
-                <text x={22} y={12}>APAR</text>
-                <line x1={80} y1={7} x2={104} y2={7} stroke="#7ac889" strokeWidth={2.5} strokeDasharray="6 3" />
-                <text x={112} y={12}>Jalur evakuasi / akses</text>
-              </>
-            ) : (
-              <>
-                <rect x={0} y={0} width={22} height={14} fill={pat('hatch')} stroke="#fff" strokeWidth={0.8} />
-                <text x={28} y={12}>Tiang existing</text>
-                <rect x={130} y={0} width={22} height={14} fill={pat('hatchNew')} stroke="#fff" strokeWidth={0.8} />
-                <text x={158} y={12}>Tiang / dinding baru</text>
-                <rect x={300} y={0} width={22} height={14} fill="#e7e6c6" />
-                <text x={328} y={12}>Perluasan</text>
-                <rect x={0} y={22} width={22} height={14} fill={pat('concrete')} stroke="#fff" strokeWidth={0.8} />
-                <text x={28} y={34}>Pondasi genset</text>
-                <line x1={130} y1={29} x2={152} y2={29} stroke="#7ec8d8" strokeWidth={2} strokeDasharray="4 3" />
-                <text x={158} y={34}>Zona servis / jarak bebas</text>
-              </>
-            )}
-          </g>
-        </g>
-      )}
     </svg>
+  );
+
+  if (!fitViewport) return drawing;
+  const ratio = (vb.w / vb.h).toFixed(5);
+  return (
+    <div className="mx-auto w-full" style={{ maxWidth: `min(100%, calc(var(--plan-svg-h, 560px) * ${ratio}))` }}>
+      {drawing}
+    </div>
   );
 }
 

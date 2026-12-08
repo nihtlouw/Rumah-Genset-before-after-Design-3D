@@ -23,9 +23,9 @@ export function DesignChecks({
   const items = filter === 'issues' ? issues : all;
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-[#0d1517]">
+    <div className="surface-card flex flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] px-4 py-3.5">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-mist">
+        <span className="flex h-7 w-7 items-center justify-center rounded-[10px] border border-white/10 bg-white/[0.04] text-mist">
           <ShieldCheck size={14} />
         </span>
         <div>
@@ -35,7 +35,7 @@ export function DesignChecks({
         <div className="ml-auto flex items-center gap-1.5">
           <span
             className={cn(
-              'rounded-full border px-2 py-0.5 font-mono-tech text-[11.5px]',
+              'rounded-[10px] border px-2 py-0.5 font-mono-tech text-[11.5px]',
               errors ? 'border-rust/40 bg-rust/10 text-rust' : 'border-white/10 text-mist-2',
             )}
           >
@@ -43,7 +43,7 @@ export function DesignChecks({
           </span>
           <span
             className={cn(
-              'rounded-full border px-2 py-0.5 font-mono-tech text-[11.5px]',
+              'rounded-[10px] border px-2 py-0.5 font-mono-tech text-[11.5px]',
               warns ? 'border-amber/40 bg-amber/10 text-amber' : 'border-white/10 text-mist-2',
             )}
           >
@@ -62,7 +62,7 @@ export function DesignChecks({
                 <button
                   type="button"
                   onClick={() => onSelect(item.elementId!)}
-                  className="shrink-0 font-mono-tech text-[11px] text-lime opacity-70 transition hover:underline group-hover:opacity-100"
+                  className="shrink-0 font-mono-tech text-[11px] text-[#dfe7da] opacity-75 transition hover:underline group-hover:opacity-100"
                 >
                   pilih elemen →
                 </button>
@@ -75,9 +75,6 @@ export function DesignChecks({
           <p className="py-6 text-center text-[12px] text-mist">Tidak ada error maupun peringatan pada skenario ini.</p>
         )}
       </div>
-      <p className="border-t border-white/[0.07] px-4 py-2.5 text-[10.5px] leading-snug text-mist-2">
-        Acuan konsep awal. Verifikasi manual genset, kajian K3/HSE, dan ukuran lapangan tetap diperlukan sebelum pelaksanaan.
-      </p>
     </div>
   );
 }

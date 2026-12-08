@@ -7,14 +7,16 @@ import {
   HardDriveDownload,
   History,
   PencilLine,
+  RotateCcw,
   Save,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import type { DesignsApi, DesignVersion } from '../hooks/useDesigns';
+import type { Variant } from '../types';
 import { derive, m2 } from '../lib/geometry';
-import { DataPill, GhostButton, SectionHead, SolidButton } from './ui';
+import { DataPill } from './ui';
 import { cn } from '../utils/cn';
 
 const timeOf = (value: number) =>
@@ -36,51 +38,60 @@ function relative(value: number) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Status penyimpanan (dipakai di header & panel)                      */
+/* Status penyimpanan — versi inline tanpa pill (untuk baris proyek)   */
 /* ------------------------------------------------------------------ */
-export function SaveStatus({ api, compact = false }: { api: DesignsApi; compact?: boolean }) {
+export function InlineSaveStatus({ api }: { api: DesignsApi }) {
   if (api.dirty) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber/30 bg-amber/[0.08] px-2.5 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-amber">
-        <span className="h-1 w-1 rounded-full bg-amber" />
-        {compact ? 'belum disimpan' : 'Ada perubahan — belum disimpan ke versi'}
+      <span className="inline-flex items-center gap-1.5 text-[11.5px] text-amber">
+        <span className="h-1.5 w-1.5 rounded-full bg-amber" />
+        Belum disimpan ke versi
       </span>
     );
   }
   if (api.activeVersion) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-lime/30 bg-lime/[0.08] px-2.5 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-lime">
-        <Check size={10} />
-        {compact ? 'tersimpan' : `Tersimpan · ${api.activeVersion.name}`}
+      <span className="inline-flex items-center gap-1.5 text-[11.5px] text-mist">
+        <Check size={12} className="text-lime" />
+        <span className="max-w-[180px] truncate">Tersimpan · {api.activeVersion.name}</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist">
-      <HardDriveDownload size={10} />
-      {api.savedAt ? `draf tersimpan ${timeOf(api.savedAt)}` : 'draf tersimpan'}
+    <span className="inline-flex items-center gap-1.5 text-[11.5px] text-mist-2">
+      <span className="h-1.5 w-1.5 rounded-full bg-mist-2" />
+      {api.savedAt ? `Draf tersimpan ${timeOf(api.savedAt)}` : 'Draf tersimpan otomatis'}
+    </span>
+  );
+}
+
+export function SaveStatus({ api, compact = false }: { api: DesignsApi; compact?: boolean }) {
+  if (api.dirty) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-[10px] border border-amber/30 bg-amber/[0.08] px-2.5 py-1.5 text-[11px] text-amber">
+        <span className="h-1.5 w-1.5 rounded-full bg-amber" />
+        {compact ? 'Belum disimpan' : 'Ada perubahan belum disimpan ke versi'}
+      </span>
+    );
+  }
+  if (api.activeVersion) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-[11px] text-mist">
+        <Check size={11} className="text-lime" />
+        {compact ? 'Tersimpan' : `Tersimpan · ${api.activeVersion.name}`}
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-mist">
+      <HardDriveDownload size={11} />
+      {api.savedAt ? `Draf tersimpan ${timeOf(api.savedAt)}` : 'Draf tersimpan otomatis'}
     </span>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Tombol simpan (dipakai di header hero)                              */
-/* ------------------------------------------------------------------ */
-export function SaveControls({ api }: { api: DesignsApi }) {
-  const save = () => api.saveVersion(undefined, api.activeVersionId);
-
-  return (
-    <div className="flex items-center gap-2">
-      <SaveStatus api={api} compact />
-      <SolidButton onClick={save} icon={<Save size={12} />} title="Simpan perubahan ke versi (Ctrl/Cmd + S)">
-        {api.activeVersion ? 'Perbarui' : 'Simpan'}
-      </SolidButton>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Panel riwayat versi                                                 */
+/* Kartu versi tersimpan                                               */
 /* ------------------------------------------------------------------ */
 function VersionCard({
   version,
@@ -115,11 +126,13 @@ function VersionCard({
     window.setTimeout(() => URL.revokeObjectURL(url), 1200);
   };
 
+  const iconBtn = 'rounded-[10px] p-1.5 text-mist-2 transition hover:bg-white/[0.08] hover:text-white';
+
   return (
     <div
       className={cn(
-        'rise-in rounded-xl border p-3.5 transition',
-        active ? 'border-lime/30 bg-lime/[0.045]' : 'border-white/10 bg-[#0d1517] hover:border-white/20',
+        'surface-card p-4 transition',
+        active ? 'border-white/25' : 'hover:border-white/[0.16]',
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -134,94 +147,79 @@ function VersionCard({
                   if (event.key === 'Enter') commit();
                   if (event.key === 'Escape') setEditing(false);
                 }}
-                className="min-w-0 flex-1 rounded-md border border-lime/40 bg-black/40 px-2 py-1 text-[12px] text-white outline-none"
+                className="control-field min-w-0 flex-1 px-2.5 py-1.5 text-[12px] text-white"
               />
-              <button type="button" onClick={commit} className="rounded-md p-1 text-lime hover:bg-white/10">
-                <Check size={12} />
+              <button type="button" onClick={commit} aria-label="Simpan nama" className={iconBtn}>
+                <Check size={13} />
               </button>
-              <button type="button" onClick={() => setEditing(false)} className="rounded-md p-1 text-mist-2 hover:bg-white/10">
-                <X size={12} />
+              <button type="button" onClick={() => setEditing(false)} aria-label="Batal" className={iconBtn}>
+                <X size={13} />
               </button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <p className={cn('truncate text-[13px] font-medium', active ? 'text-[#eef5e9]' : 'text-[#dfe7da]')}>{version.name}</p>
-              {active && <DataPill tone="lime">aktif</DataPill>}
+              <p className="truncate text-[13px] font-medium text-[#e8efe4]">{version.name}</p>
+              {active && <DataPill className="border-white/15 bg-white/[0.06] text-[#e8efe4]">Aktif</DataPill>}
             </div>
           )}
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist-2">
-            <Clock3 size={9} /> {relative(version.updatedAt)}
-            <span className="h-0.5 w-0.5 rounded-full bg-mist-2" />
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 font-mono-tech text-[11.5px] text-mist-2">
+            <Clock3 size={11} /> {relative(version.updatedAt)}
+            <span>·</span>
             {g.totalWidth} × {g.depth} cm
-            <span className="h-0.5 w-0.5 rounded-full bg-mist-2" />
+            <span>·</span>
             {m2(g.floorArea)}
-          </p>
-          <p className="mt-1 font-mono-tech text-[11px] text-mist-2">
-            after {version.designs.after.gensets.length} genset · {version.designs.after.columns.length} tiang · disimpan{' '}
-            {dateOf(version.updatedAt)} {timeOf(version.updatedAt)}
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            title="Ganti nama"
-            onClick={() => setEditing(true)}
-            className="rounded-md p-1.5 text-mist-2 transition hover:bg-white/10 hover:text-white"
-          >
-            <PencilLine size={12} />
+        <div className="flex shrink-0 items-center gap-0.5">
+          <button type="button" title="Ganti nama" aria-label="Ganti nama versi" onClick={() => setEditing(true)} className={iconBtn}>
+            <PencilLine size={13} />
           </button>
-          <button
-            type="button"
-            title="Duplikat versi"
-            onClick={() => api.duplicateVersion(version.id)}
-            className="rounded-md p-1.5 text-mist-2 transition hover:bg-white/10 hover:text-white"
-          >
-            <Copy size={12} />
+          <button type="button" title="Duplikat versi" aria-label="Duplikat versi" onClick={() => api.duplicateVersion(version.id)} className={iconBtn}>
+            <Copy size={13} />
           </button>
-          <button
-            type="button"
-            title="Unduh versi ini (JSON)"
-            onClick={download}
-            className="rounded-md p-1.5 text-mist-2 transition hover:bg-white/10 hover:text-white"
-          >
-            <Download size={12} />
+          <button type="button" title="Unduh versi (JSON)" aria-label="Unduh versi JSON" onClick={download} className={iconBtn}>
+            <Download size={13} />
           </button>
           <button
             type="button"
             title="Hapus versi"
+            aria-label="Hapus versi"
             onClick={() => {
               if (confirm(`Hapus versi “${version.name}”? Tindakan ini tidak bisa dibatalkan.`)) api.deleteVersion(version.id);
             }}
-            className="rounded-md p-1.5 text-mist-2 transition hover:bg-rust/10 hover:text-rust"
+            className={cn(iconBtn, 'hover:bg-rust/10 hover:text-rust')}
           >
-            <Trash2 size={12} />
+            <Trash2 size={13} />
           </button>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-3 flex gap-2">
         <button
           type="button"
           onClick={() => api.applyVersion(version.id)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
+          className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/12 px-2.5 py-1.5 text-[11.5px] text-mist transition hover:border-white/25 hover:text-white"
         >
-          <History size={10} /> Muat versi
+          <History size={12} /> Muat versi
         </button>
         <button
           type="button"
           onClick={() => api.saveVersion(version.name, version.id)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
           title="Timpa versi ini dengan desain yang sedang terbuka"
+          className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/12 px-2.5 py-1.5 text-[11.5px] text-mist transition hover:border-white/25 hover:text-white"
         >
-          <Save size={10} /> Perbarui isi
+          <Save size={12} /> Timpa isi
         </button>
       </div>
     </div>
   );
 }
 
-export function VersionsPanel({ api }: { api: DesignsApi }) {
+/* ------------------------------------------------------------------ */
+/* Pusat versi, cadangan JSON & reset                                  */
+/* ------------------------------------------------------------------ */
+export function VersionsPanel({ api, variant = 'after' }: { api: DesignsApi; variant?: Variant }) {
   const [name, setName] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -243,184 +241,124 @@ export function VersionsPanel({ api }: { api: DesignsApi }) {
     reader.readAsText(file);
   };
 
+  const exportAll = () => {
+    const blob = new Blob([api.exportProject()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'rumah-genset-project.json';
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+  };
+
+  const quietBtn =
+    'inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-white/12 px-3 py-2 text-[12px] text-mist transition hover:border-white/25 hover:text-white';
+
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[12px] text-mist">
-          Draf tersimpan otomatis di browser. Simpan versi bernama untuk menandai revisi atau alternatif desain.
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <SaveStatus api={api} />
-          <GhostButton onClick={() => inputRef.current?.focus()} icon={<Save size={12} />}>
-            Simpan versi baru
-          </GhostButton>
+    <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+      <div className="surface-card p-4">
+        <h3 className="text-[13px] font-semibold text-[#e8efe4]">Simpan versi</h3>
+        <div className="mt-2.5 flex items-center gap-2">
+          <input
+            ref={inputRef}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            onKeyDown={(event) => event.key === 'Enter' && saveAsNew()}
+            placeholder={`Versi ${api.versions.length + 1} — mis. Rencana A`}
+            aria-label="Nama versi baru"
+            className="control-field min-w-0 flex-1 px-3 py-2 text-[12px] text-white placeholder:text-mist-2/70"
+          />
+          <button
+            type="button"
+            onClick={saveAsNew}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-white/20 bg-white/[0.08] px-3 text-[12px] font-medium text-white transition hover:bg-white/[0.14]"
+          >
+            <Save size={13} /> Simpan
+          </button>
+        </div>
+
+        {api.activeVersion ? (
+          <button
+            type="button"
+            onClick={() => api.saveVersion(undefined, api.activeVersionId)}
+            className={cn(
+              'mt-3 flex w-full items-center justify-between gap-2 rounded-[10px] border px-3 py-2 text-left transition',
+              api.dirty ? 'border-amber/30 bg-amber/[0.06]' : 'border-white/10 hover:border-white/20',
+            )}
+          >
+            <span className="min-w-0">
+              <span className="block truncate text-[12px] text-[#e6ede2]">{api.activeVersion.name}</span>
+              <span className={cn('block text-[11px]', api.dirty ? 'text-amber' : 'text-mist-2')}>
+                {api.dirty ? 'Klik untuk memperbarui versi aktif' : `Versi aktif · ${timeOf(api.activeVersion.updatedAt)}`}
+              </span>
+            </span>
+            <Save size={13} className={api.dirty ? 'text-amber' : 'text-mist-2'} />
+          </button>
+        ) : (
+          <p className="mt-2 text-[11.5px] text-mist-2">Snapshot BEFORE + AFTER · draf juga tersimpan otomatis.</p>
+        )}
+
+        <div className="mt-4 border-t border-white/[0.08] pt-4">
+          <h4 className="text-[12px] font-medium text-[#dfe7dd]">Cadangan &amp; reset</h4>
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            <button type="button" onClick={exportAll} className={quietBtn}>
+              <Download size={13} /> Ekspor JSON
+            </button>
+            <button type="button" onClick={() => fileRef.current?.click()} className={quietBtn}>
+              <Upload size={13} /> Impor JSON
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json"
+              className="hidden"
+              onChange={(event) => {
+                event.target.files?.[0] && importFile(event.target.files[0]);
+                event.target.value = '';
+              }}
+            />
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                if (confirm(`Kembalikan desain ${variant.toUpperCase()} ke data survei awal?`)) api.reset(variant);
+              }}
+              className="inline-flex items-center gap-1 text-[11.5px] text-mist-2 transition hover:text-rust"
+            >
+              <RotateCcw size={11} /> Reset {variant === 'before' ? 'Before' : 'After'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (confirm('Kembalikan BEFORE & AFTER ke data survei awal? Perubahan yang belum disimpan ke versi akan hilang.')) api.reset();
+              }}
+              className="inline-flex items-center gap-1 text-[11.5px] text-mist-2 transition hover:text-rust"
+            >
+              <RotateCcw size={11} /> Reset semua
+            </button>
+          </div>
         </div>
       </div>
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-        {/* form simpan */}
-        <div className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-white/10 bg-[#0d1517] p-4">
-            <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-mist-2">Simpan sebagai versi baru</p>
-            <div className="mt-2 flex items-center gap-2">
-              <input
-                ref={inputRef}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                onKeyDown={(event) => event.key === 'Enter' && saveAsNew()}
-                placeholder={`Versi ${api.versions.length + 1} — mis. “Rencana A”`}
-                className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-[11px] text-white outline-none transition placeholder:text-mist-2/70 focus:border-lime/60 focus:ring-1 focus:ring-lime/20"
-              />
-              <SolidButton onClick={saveAsNew} icon={<Save size={12} />}>
-                Simpan
-              </SolidButton>
-            </div>
-            <p className="mt-2 text-[11.5px] leading-relaxed text-mist-2">
-              Menyimpan snapshot <span className="text-[#dfe7dd]">BEFORE + AFTER</span> saat ini. Nama boleh dikosongkan —
-              sistem memberi nama otomatis.
+
+      <div className="min-w-0">
+        {api.versions.length > 0 && <p className="mb-3 text-[12px] text-mist-2">{api.versions.length} versi tersimpan</p>}
+        {api.versions.length === 0 ? (
+          <div className="surface-subtle border-dashed px-5 py-10 text-center">
+            <History size={20} className="mx-auto text-mist-2" />
+            <p className="mt-3 text-[13px] font-medium text-[#dfe7da]">Belum ada versi tersimpan</p>
+            <p className="mx-auto mt-1 max-w-sm text-[12px] leading-relaxed text-mist-2">
+              Beri nama di panel kiri lalu pilih <b className="text-[#dfe7da]">Simpan</b>, atau tekan <b className="text-[#dfe7da]">Ctrl/Cmd + S</b>.
             </p>
-
-            <div className="mt-3 border-t border-white/[0.07] pt-3">
-              <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-mist-2">Perbarui versi aktif</p>
-              {api.activeVersion ? (
-                <button
-                  type="button"
-                  onClick={() => api.saveVersion(undefined, api.activeVersionId)}
-                  className={cn(
-                    'mt-2 flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition',
-                    api.dirty
-                      ? 'border-amber/30 bg-amber/[0.07] hover:border-amber/50'
-                      : 'border-white/10 bg-black/20 hover:border-white/20',
-                  )}
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate text-[11px] font-medium text-[#e6ede2]">{api.activeVersion.name}</span>
-                    <span className="block font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist-2">
-                      {api.dirty ? 'ada perubahan — klik untuk menyimpan' : `tersimpan ${timeOf(api.activeVersion.updatedAt)}`}
-                    </span>
-                  </span>
-                  <Save size={13} className={api.dirty ? 'text-amber' : 'text-lime'} />
-                </button>
-              ) : (
-                <p className="mt-2 rounded-lg border border-white/[0.07] bg-black/20 px-3 py-2 text-[11.5px] leading-relaxed text-mist-2">
-                  Belum ada versi aktif. Draf saat ini tetap tersimpan otomatis
-                  {api.savedAt ? ` (${timeOf(api.savedAt)})` : ''}.
-                </p>
-              )}
-            </div>
-
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const blob = new Blob([api.exportProject()], { type: 'application/json' });
-                  const url = URL.createObjectURL(blob);
-                  const anchor = document.createElement('a');
-                  anchor.href = url;
-                  anchor.download = 'rumah-genset-project.json';
-                  anchor.click();
-                  window.setTimeout(() => URL.revokeObjectURL(url), 1200);
-                }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-2 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
-              >
-                <Download size={10} /> Ekspor semua
-              </button>
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-2 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist transition hover:border-lime/40 hover:text-lime"
-              >
-                <Upload size={10} /> Impor
-              </button>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="application/json"
-                className="hidden"
-                onChange={(event) => event.target.files?.[0] && importFile(event.target.files[0])}
-              />
-            </div>
           </div>
-
-          {/* status & tips */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#0b1214] p-4">
-            <div className="flex items-center justify-between">
-              <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-mist-2">Cara kerja penyimpanan</p>
-              <HardDriveDownload size={12} className="text-mist-2" />
-            </div>
-            <ul className="mt-2 space-y-2 text-[11.5px] leading-relaxed text-mist">
-              <li className="flex gap-2">
-                <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-lime" />
-                <span>
-                  <b className="text-[#dfe7dd]">Autosave draf</b> — setiap perubahan angka disimpan ±0,4 detik setelahnya
-                  {api.savedAt ? ` (terakhir ${timeOf(api.savedAt)})` : ''}.
-                </span>
-              </li>
-              <li className="flex gap-2">
-                <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-lime" />
-                <span>
-                  <b className="text-[#dfe7dd]">Versi</b> — snapshot bernama yang bisa dimuat kembali kapan saja.
-                </span>
-              </li>
-              <li className="flex gap-2">
-                <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-lime" />
-                <span>
-                  <b className="text-[#dfe7dd]">Ctrl/Cmd + S</b> — simpan cepat ke versi aktif (atau buat versi baru).
-                </span>
-              </li>
-              <li className="flex gap-2">
-                <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-amber" />
-                <span>Data tersimpan di browser ini saja. Ekspor JSON untuk cadangan / pindah perangkat.</span>
-              </li>
-            </ul>
+        ) : (
+          <div className="space-y-3">
+            {api.versions.map((version) => (
+              <VersionCard key={version.id} version={version} api={api} onRename={api.renameVersion} />
+            ))}
           </div>
-        </div>
-
-        {/* daftar versi */}
-        <div className="min-w-0">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-mist-2">
-              {api.versions.length} versi tersimpan
-            </p>
-            <div className="flex items-center gap-1.5">
-              <DataPill tone="steel">{api.designs.after.gensets.length} genset · after</DataPill>
-              <DataPill>{api.versions.filter((version) => version.id === api.activeVersionId).length ? 'aktif' : 'draf'}</DataPill>
-            </div>
-          </div>
-
-          {api.versions.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/15 bg-[#0b1214] px-5 py-10 text-center">
-              <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-mist">
-                <History size={16} />
-              </span>
-              <p className="mt-3 text-[12px] font-medium text-[#dfe7da]">Belum ada versi tersimpan</p>
-              <p className="mx-auto mt-1 max-w-sm text-[11.5px] leading-relaxed text-mist-2">
-                Ubah ukuran di panel editor, lalu tekan <b className="text-lime">Simpan</b> di kanan atas untuk membuat versi
-                pertama. Draf Anda sekarang sudah tersimpan otomatis.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {api.versions.map((version) => (
-                <VersionCard key={version.id} version={version} api={api} onRename={api.renameVersion} />
-              ))}
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </div>
-  );
-}
-
-export function VersionsSection({ api }: { api: DesignsApi }) {
-  return (
-    <section id="riwayat" className="section-anchor border-t border-white/[0.07] py-14">
-      <SectionHead
-        index="03"
-        kicker="Simpan & riwayat"
-        title="Riwayat versi desain"
-        description="Simpan snapshot BEFORE + AFTER untuk kembali ke kondisi sebelumnya atau mengunduh cadangan JSON."
-      />
-      <VersionsPanel api={api} />
-    </section>
   );
 }

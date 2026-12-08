@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Download, Flame, Minus, PencilRuler, Plus, Trash2, Upload, X } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ChevronDown, Flame, Minus, Plus, Trash2, X } from 'lucide-react';
 import type { AparMedia, Design, Variant, WallMaterial, WallSide } from '../types';
 import type { DesignsApi } from '../hooks/useDesigns';
 import { MATERIAL_LABEL } from '../data/defaults';
 import { derive } from '../lib/geometry';
 import { aparDoorDistance, gensetClearances } from '../lib/checks';
-import { NumberField, ResetButton, ToggleRow } from './ui';
+import { NumberField, ToggleRow } from './ui';
 import { cn } from '../utils/cn';
 
 interface SectionMeta {
@@ -42,13 +42,13 @@ function SectionShell({
           aria-expanded={open}
           className={cn(
             'group flex w-full items-center gap-3 px-4 py-3 text-left transition',
-            open ? 'bg-lime/[0.06]' : 'hover:bg-white/[0.03]',
+            open ? 'bg-white/[0.03]' : 'hover:bg-white/[0.02]',
           )}
         >
           <span
             className={cn(
-              'flex h-6 w-6 shrink-0 items-center justify-center rounded-md border font-mono-tech text-[11.5px] transition',
-              open ? 'border-lime/40 bg-lime/15 text-lime' : 'border-white/10 bg-white/[0.03] text-mist-2',
+              'flex h-6 w-6 shrink-0 items-center justify-center rounded-[10px] border font-mono-tech text-[11.5px] transition',
+              open ? 'border-white/25 bg-white/[0.08] text-white' : 'border-white/10 text-mist-2',
             )}
           >
             {index}
@@ -58,12 +58,12 @@ function SectionShell({
               {title}
             </span>
             {!open && summary ? (
-              <span className="mt-0.5 block truncate text-[10.5px] text-mist-2">{summary}</span>
+              <span className="mt-0.5 block truncate text-[11px] text-mist-2">{summary}</span>
             ) : null}
           </span>
           <ChevronDown
             size={14}
-            className={cn('shrink-0 transition-transform duration-200', open ? 'rotate-180 text-lime' : 'text-mist-2')}
+            className={cn('shrink-0 transition-transform duration-200', open ? 'rotate-180 text-white' : 'text-mist-2')}
           />
         </button>
       </h3>
@@ -89,10 +89,10 @@ function Select({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-[12px] text-white outline-none transition focus:border-lime/60 focus:ring-1 focus:ring-lime/20"
+        className="rounded-[10px] border border-white/10 bg-control px-2.5 py-2 text-[12px] text-white outline-none transition focus:border-lime/60 focus:ring-1 focus:ring-lime/20"
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value} className="bg-[#10181a] text-white">
+          <option key={option.value} value={option.value} className="bg-control text-white">
             {option.label}
           </option>
         ))}
@@ -102,7 +102,7 @@ function Select({
 }
 
 const ICON_INPUT =
-  'rounded-md border border-white/10 bg-black/40 px-1.5 py-1.5 text-right font-mono-tech text-[11px] text-white outline-none transition focus:border-lime/60 focus:ring-1 focus:ring-lime/20';
+  'rounded-[10px] border border-white/10 bg-control px-1.5 py-1.5 text-right font-mono-tech text-[11px] text-white outline-none transition focus:border-lime/60 focus:ring-1 focus:ring-lime/20';
 
 const MATERIALS: { value: WallMaterial; label: string }[] = (['spandek', 'triplek', 'bata'] as WallMaterial[]).map((m) => ({
   value: m,
@@ -120,8 +120,6 @@ const APAR_MEDIA: { value: AparMedia; label: string }[] = [
   { value: 'ABC Powder', label: 'ABC Dry Chemical Powder (umum)' },
   { value: 'CO2', label: 'CO2 / Karbon Dioksida (listrik & panel)' },
 ];
-
-const SECTION_KEYS = ['01', '02', '03', '04', '05', '06', '07'] as const;
 
 export function Editor({
   variant,
@@ -151,8 +149,6 @@ export function Editor({
   const [activeGenset, setActiveGenset] = useState(design.gensets[0]?.id ?? '');
   const [activeApar, setActiveApar] = useState(apars[0]?.id ?? '');
   const [openSection, setOpenSection] = useState<string>('01');
-  const [allOpen, setAllOpen] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
   const idPrefix = surface === 'dock' ? 'dock-' : 'panel-';
 
   useEffect(() => {
@@ -187,14 +183,12 @@ export function Editor({
       section = '01';
     }
     if (section) {
-      setAllOpen(false);
       setOpenSection(section);
     }
   }, [selectedId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!requestedSection) return;
-    setAllOpen(false);
     setOpenSection(requestedSection);
   }, [requestedSection]);
 
@@ -210,46 +204,8 @@ export function Editor({
     upd((d) => ({ ...d, apars: (d.apars ?? []).map((unit) => (unit.id === apar.id ? { ...unit, ...p } : unit)) }));
   };
 
-  const exportJson = () => {
-    const blob = new Blob([api.exportProject()], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'rumah-genset-desain.json';
-    anchor.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1200);
-  };
-
-  const importJson = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        api.importProject(String(reader.result));
-      } catch (error) {
-        alert('File tidak valid: ' + (error as Error).message);
-      }
-    };
-    reader.readAsText(file);
-  };
-
-  const isOpen = (key: string) => allOpen || openSection === key;
-  const toggle = (key: string) => {
-    if (allOpen) {
-      setAllOpen(false);
-      setOpenSection(key);
-      return;
-    }
-    setOpenSection((current) => (current === key ? '' : key));
-  };
-  const go = (delta: number) => {
-    const index = SECTION_KEYS.indexOf(openSection as (typeof SECTION_KEYS)[number]);
-    const next = Math.min(SECTION_KEYS.length - 1, Math.max(0, (index < 0 ? 0 : index) + delta));
-    setAllOpen(false);
-    setOpenSection(SECTION_KEYS[next]);
-  };
-  const openIndex = SECTION_KEYS.indexOf(openSection as (typeof SECTION_KEYS)[number]);
-  const smallBtn =
-    'inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.03] px-2.5 py-1.5 text-[11px] font-medium text-mist transition hover:border-lime/40 hover:text-lime';
+  const isOpen = (key: string) => openSection === key;
+  const toggle = (key: string) => setOpenSection((current) => (current === key ? '' : key));
 
   const sections: SectionMeta[] = [
     {
@@ -324,7 +280,7 @@ export function Editor({
                 onChange={(v) => set({ extension: { ...design.extension, material: v as WallMaterial } })}
               />
               {g.canopy?.capped && (
-                <p className="mt-1.5 rounded-lg border border-amber/25 bg-amber/[0.07] px-2.5 py-2 text-[11px] leading-snug text-amber">
+                <p className="mt-1.5 rounded-[10px] border border-amber/25 bg-amber/[0.07] px-2.5 py-2 text-[11px] leading-snug text-amber">
                   Tinggi dibatasi otomatis ke {Math.round(g.canopy.y)} cm agar atap datar tidak menembus atap pelana.
                 </p>
               )}
@@ -345,7 +301,7 @@ export function Editor({
       body: (
         <>
           {design.gensets.length > 0 && (
-            <div className="mt-1 flex flex-wrap gap-1 rounded-lg border border-white/10 bg-black/25 p-1">
+            <div className="mt-1 flex flex-wrap gap-1 rounded-[10px] border border-white/10 bg-control p-1">
               {design.gensets.map((unit, index) => (
                 <button
                   key={unit.id}
@@ -355,8 +311,8 @@ export function Editor({
                     onSelect(unit.id);
                   }}
                   className={cn(
-                    'flex-1 rounded-md px-2 py-1.5 text-[11px] font-medium transition',
-                    genset?.id === unit.id ? 'bg-lime text-ink' : 'text-mist-2 hover:text-white',
+                    'flex-1 rounded-[10px] px-2 py-1.5 text-[11px] font-medium transition',
+                    genset?.id === unit.id ? 'bg-white/[0.12] text-white' : 'text-mist-2 hover:text-white',
                   )}
                 >
                   GS-{String(index + 1).padStart(2, '0')} · {unit.isNew ? 'Baru' : 'Existing'}
@@ -378,14 +334,14 @@ export function Editor({
                 <input
                   value={genset.label}
                   onChange={(e) => patchGenset({ label: e.target.value })}
-                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-[12px] font-medium text-white outline-none focus:border-lime/60"
+                  className="min-w-0 flex-1 rounded-[10px] border border-white/10 bg-control px-2.5 py-1.5 text-[12px] font-medium text-white outline-none focus:border-lime/60"
                   aria-label="Nama genset"
                 />
                 <button
                   type="button"
                   title="Hapus genset"
                   onClick={() => upd((d) => ({ ...d, gensets: d.gensets.filter((unit) => unit.id !== genset.id) }))}
-                  className="rounded-lg p-2 text-mist-2 transition hover:bg-white/10 hover:text-rust"
+                  className="rounded-[10px] p-2 text-mist-2 transition hover:bg-white/10 hover:text-rust"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -401,7 +357,7 @@ export function Editor({
               {(() => {
                 const cl = gensetClearances(design, genset, g);
                 return (
-                  <div className="my-1.5 grid grid-cols-4 gap-1 rounded-lg border border-white/[0.08] bg-black/25 p-2 text-center">
+                  <div className="my-1.5 grid grid-cols-4 gap-1 rounded-[10px] border border-white/[0.08] bg-control p-2 text-center">
                     {[
                       ['Kiri', cl.left],
                       ['Kanan', cl.right],
@@ -469,13 +425,13 @@ export function Editor({
       summary: `${apars.length} titik · ${apars.filter((a) => a.media === 'ABC Powder').length} ABC / ${apars.filter((a) => a.media === 'CO2').length} CO2`,
       body: (
         <>
-          <p className="mb-2 flex items-start gap-2 rounded-lg border border-rust/20 bg-rust/[0.06] px-2.5 py-2 text-[11px] leading-snug text-[#e5cfc8]">
+          <p className="mb-2 flex items-start gap-2 rounded-[10px] border border-rust/20 bg-rust/[0.06] px-2.5 py-2 text-[11px] leading-snug text-[#e5cfc8]">
             <Flame size={13} className="mt-0.5 shrink-0 text-rust" />
             Letakkan APAR di dekat akses keluar, mudah terlihat, tidak menghalangi pintu, dan tidak terlalu dekat dengan sumber panas genset.
           </p>
 
           {apars.length > 0 && (
-            <div className="mt-1 flex flex-wrap gap-1 rounded-lg border border-white/10 bg-black/25 p-1">
+            <div className="mt-1 flex flex-wrap gap-1 rounded-[10px] border border-white/10 bg-control p-1">
               {apars.map((unit) => (
                 <button
                   key={unit.id}
@@ -485,7 +441,7 @@ export function Editor({
                     onSelect(unit.id);
                   }}
                   className={cn(
-                    'flex-1 rounded-md px-2 py-1.5 text-[11px] font-medium transition',
+                    'flex-1 rounded-[10px] px-2 py-1.5 text-[11px] font-medium transition',
                     apar?.id === unit.id ? 'bg-rust text-ink' : 'text-mist-2 hover:text-white',
                   )}
                 >
@@ -501,7 +457,7 @@ export function Editor({
                 <input
                   value={apar.label}
                   onChange={(e) => patchApar({ label: e.target.value })}
-                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-[12px] font-medium text-white outline-none focus:border-lime/60"
+                  className="min-w-0 flex-1 rounded-[10px] border border-white/10 bg-control px-2.5 py-1.5 text-[12px] font-medium text-white outline-none focus:border-lime/60"
                   aria-label="Kode / label APAR"
                   placeholder="APAR-01"
                 />
@@ -509,7 +465,7 @@ export function Editor({
                   type="button"
                   title="Hapus APAR"
                   onClick={() => upd((d) => ({ ...d, apars: (d.apars ?? []).filter((unit) => unit.id !== apar.id) }))}
-                  className="rounded-lg p-2 text-mist-2 transition hover:bg-white/10 hover:text-rust"
+                  className="rounded-[10px] p-2 text-mist-2 transition hover:bg-white/10 hover:text-rust"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -595,7 +551,7 @@ export function Editor({
               key={column.id}
               onClick={() => onSelect(column.id)}
               className={cn(
-                'grid grid-cols-[1fr_54px_54px_48px_24px] items-center gap-1 rounded-lg px-1 py-1 transition',
+                'grid grid-cols-[1fr_54px_54px_48px_24px] items-center gap-1 rounded-[10px] px-1 py-1 transition',
                 selectedId === column.id ? 'bg-lime/[0.08] ring-1 ring-lime/30' : 'hover:bg-white/[0.03]',
               )}
             >
@@ -733,50 +689,6 @@ export function Editor({
         </>
       ),
     },
-    {
-      id: '07',
-      index: '07',
-      title: 'Catatan & cadangan data',
-      summary: `${design.notes.length} catatan · ${api.versions.length} versi tersimpan`,
-      body: (
-        <>
-          <textarea
-            value={design.notes.join('\n')}
-            onChange={(e) => set({ notes: e.target.value.split('\n') })}
-            rows={5}
-            aria-label="Catatan desain"
-            className="mt-1 w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 text-[12px] leading-relaxed text-[#dfe7dd] outline-none transition focus:border-lime/60 focus:ring-1 focus:ring-lime/20"
-          />
-          <p className="mt-1 text-[11px] text-mist-2">Satu baris = satu poin catatan; ikut tercetak pada lembar pemeriksaan PDF.</p>
-
-          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.08] pt-3">
-            <button type="button" onClick={exportJson} className={smallBtn + ' justify-center'}>
-              <Download size={12} /> Ekspor JSON
-            </button>
-            <button type="button" onClick={() => fileRef.current?.click()} className={smallBtn + ' justify-center'}>
-              <Upload size={12} /> Impor JSON
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="application/json"
-              className="hidden"
-              onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])}
-            />
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (confirm('Kembalikan BEFORE & AFTER ke data survey awal? Perubahan yang belum disimpan sebagai versi akan hilang.'))
-                api.reset();
-            }}
-            className="mt-2 w-full rounded-lg border border-white/10 px-2.5 py-2 text-[11px] text-mist-2 transition hover:border-rust/40 hover:text-rust"
-          >
-            Reset semua skenario
-          </button>
-        </>
-      ),
-    },
   ];
 
   const isDock = surface === 'dock';
@@ -784,77 +696,22 @@ export function Editor({
   return (
     <div
       className={cn(
-        'flex flex-col overflow-hidden border border-white/10 bg-[#0e1618]/95',
-        isDock
-          ? 'h-full max-h-full rounded-xl shadow-[0_30px_80px_-30px_rgba(0,0,0,1)] backdrop-blur-xl'
-          : 'max-h-[78vh] rounded-2xl xl:max-h-[calc(100vh-6.5rem)]',
+        'surface-card flex flex-col overflow-hidden',
+        isDock && 'h-full max-h-full shadow-[0_30px_80px_-30px_rgba(0,0,0,1)] backdrop-blur-xl',
       )}
     >
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#0e1618]/95 px-4 py-3 backdrop-blur">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-lime/25 bg-lime/10 text-lime">
-            <PencilRuler size={15} />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold text-[#e5ece1]">Edit ukuran & posisi</p>
-            <p className="truncate font-mono-tech text-[11px] uppercase tracking-[0.08em] text-mist-2">
-              {variant} · autosave aktif
-            </p>
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <ResetButton
-            onClick={() => {
-              if (confirm(`Kembalikan desain ${variant.toUpperCase()} ke data survey awal?`)) api.reset(variant);
-            }}
-            label="Reset"
-          />
-          {onClose ? (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Sembunyikan panel editor"
-              className="rounded-full p-1.5 text-mist-2 transition hover:bg-white/10 hover:text-white"
-            >
-              <X size={14} />
-            </button>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="shrink-0 border-b border-white/[0.07] px-4 py-2.5">
-        <div className="flex gap-1 overflow-x-auto no-scrollbar">
-          {sections.map((section) => (
-            <button
-              key={section.id}
-              type="button"
-              title={section.title}
-              onClick={() => {
-                setAllOpen(false);
-                setOpenSection(section.id);
-              }}
-              className={cn(
-                'shrink-0 rounded-lg border px-2.5 py-1.5 font-mono-tech text-[10.5px] transition',
-                !allOpen && openSection === section.id
-                  ? 'border-lime/40 bg-lime/15 text-lime'
-                  : 'border-white/10 bg-white/[0.02] text-mist-2 hover:border-white/25 hover:text-white',
-              )}
-            >
-              {section.index}
-            </button>
-          ))}
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-3">
+        <h2 className="text-[13px] font-semibold text-[#e8efe4]">Ukuran &amp; Posisi</h2>
+        {onClose ? (
           <button
             type="button"
-            onClick={() => setAllOpen((value) => !value)}
-            title={allOpen ? 'Tampilkan satu bagian saja' : 'Buka semua bagian'}
-            className={cn(
-              'ml-auto shrink-0 rounded-lg border px-2 py-1.5 font-mono-tech text-[11.5px] transition',
-              allOpen ? 'border-lime/30 bg-lime/10 text-lime' : 'border-white/10 text-mist-2 hover:text-white',
-            )}
+            onClick={onClose}
+            aria-label="Sembunyikan panel editor"
+            className="rounded-[10px] p-1.5 text-mist-2 transition hover:bg-white/10 hover:text-white"
           >
-            {allOpen ? 'Fokus' : 'Semua'}
+            <X size={14} />
           </button>
-        </div>
+        ) : null}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -872,28 +729,9 @@ export function Editor({
           </SectionShell>
         ))}
       </div>
-
-      <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/[0.08] bg-[#0a1214] px-4 py-2.5">
-        <button
-          type="button"
-          onClick={() => go(-1)}
-          disabled={allOpen || openIndex <= 0}
-          className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-[11px] text-mist transition hover:border-lime/40 hover:text-lime disabled:opacity-35 disabled:hover:border-white/10 disabled:hover:text-mist"
-        >
-          <ChevronLeft size={12} /> Sebelumnya
-        </button>
-        <span className="font-mono-tech text-[11.5px] text-mist-2">
-          {allOpen ? '7 bagian' : `${openSection || '01'} / 07`}
-        </span>
-        <button
-          type="button"
-          onClick={() => go(1)}
-          disabled={allOpen || openIndex >= SECTION_KEYS.length - 1}
-          className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-[11px] text-mist transition hover:border-lime/40 hover:text-lime disabled:opacity-35 disabled:hover:border-white/10 disabled:hover:text-mist"
-        >
-          Berikutnya <ChevronRight size={12} />
-        </button>
-      </div>
     </div>
   );
 }
+
+const smallBtn =
+  "inline-flex h-8 items-center gap-1 rounded-[10px] border border-white/10 bg-control px-2.5 text-[11.5px] text-[#dfe7dd] transition hover:border-white/20 hover:bg-white/[0.07]";

@@ -55,10 +55,10 @@ export function ConceptNotes() {
       {FINDINGS.map((finding) => (
         <div
           key={finding.title}
-          className={`rounded-2xl border border-white/10 ${finding.tone} bg-[#0d1517] p-4`}
+          className={`rounded-[16px] border border-white/[0.07] ${finding.tone} bg-surface-2 p-4`}
         >
           <div className="mb-2 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded border border-white/10 bg-white/[0.03] text-mist">
+            <span className="flex h-6 w-6 items-center justify-center rounded-[10px] border border-white/10 bg-white/[0.03] text-mist">
               {finding.icon}
             </span>
             <h4 className="text-[11.5px] font-medium text-[#e4ebe0]">{finding.title}</h4>
@@ -74,9 +74,9 @@ export function ConceptNotes() {
         </div>
       ))}
 
-      <div className="rounded-2xl border border-lime/25 bg-lime/[0.05] p-4 md:col-span-2">
-        <h4 className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-lime">Asumsi yang dipakai (dapat diubah di editor)</h4>
-        <p className="mt-1.5 text-[11px] leading-relaxed text-[#c8d3c2]">
+      <div className="rounded-[16px] border border-white/[0.07] bg-surface-2 p-4 md:col-span-2">
+        <h4 className="text-[12.5px] font-semibold text-[#e8efe4]">Asumsi awal — dapat disesuaikan di editor</h4>
+        <p className="mt-1.5 text-[12px] leading-relaxed text-mist">
           Tinggi dinding 300 cm, tinggi naik atap 140 cm (bubungan ±440 cm, kemiringan ±26°), tritisan 50 cm, ukuran tiang 30 × 30 cm,
           tinggi genset existing 180 cm & genset baru 220 cm (di atas pondasi 30 cm), pintu 90 × 210 cm, tinggi dinding perluasan 265 cm
           dengan atap DATAR yang menempel ke dinding utama, tinggi pagar 180 cm. Orientasi: sisi depan = sisi pintu, sisi kiri = sisi
@@ -116,14 +116,14 @@ export function QuantityTable({ before, after }: { before: Design; after: Design
   ];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1517]">
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0e1618]">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-left">
           <thead>
             <tr className="border-b border-white/[0.08] bg-black/25">
               <th className="px-3 py-2.5 font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-mist-2">Item</th>
               <th className="px-3 py-2.5 font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-mist-2">Before</th>
-              <th className="px-3 py-2.5 font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-lime/80">After</th>
+              <th className="px-3 py-2.5 font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-[#e8efe4]">After</th>
               <th className="px-3 py-2.5 font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-mist-2">Selisih</th>
             </tr>
           </thead>
@@ -133,7 +133,7 @@ export function QuantityTable({ before, after }: { before: Design; after: Design
                 <td className="px-3 py-2 text-[11px] font-medium text-[#dfe7da]">{row.label}</td>
                 <td className="px-3 py-2 font-mono-tech text-[10.5px] text-mist">{row.b}</td>
                 <td className="px-3 py-2 font-mono-tech text-[10.5px] text-[#e6eee0]">{row.a}</td>
-                <td className="px-3 py-2 font-mono-tech text-[10.5px] text-amber">{row.diff ?? '—'}</td>
+                <td className={row.diff ? "px-3 py-2 font-mono-tech text-[11px] text-amber" : "px-3 py-2 font-mono-tech text-[11px] text-mist-2"}>{row.diff ?? '—'}</td>
               </tr>
             ))}
           </tbody>

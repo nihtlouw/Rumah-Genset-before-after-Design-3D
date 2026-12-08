@@ -28,10 +28,10 @@ function Frame({
   );
   if (printView) return drawing;
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1517]">
+    <div className="surface-card overflow-hidden">
       <div className="flex items-baseline justify-between gap-2 border-b border-white/[0.08] px-4 py-2.5">
-        <h4 className="font-mono-tech text-[9px] uppercase tracking-[0.14em] text-[#dfe7dd]">{title}</h4>
-        {subtitle && <span className="text-right font-mono-tech text-[8.5px] uppercase tracking-[0.06em] text-mist-2">{subtitle}</span>}
+        <h4 className="text-[12px] font-medium text-[#e5ece1]">{title}</h4>
+        {subtitle && <span className="text-right text-[11px] text-mist-2">{subtitle}</span>}
       </div>
       <div className="bg-paper text-paperink">
         {drawing}

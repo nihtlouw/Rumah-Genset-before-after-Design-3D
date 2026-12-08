@@ -25,6 +25,12 @@
   --color-rust: #e2765a;
   --color-mist: #93a3a3;
   --color-mist-2: #748685;
+  /* 3 permukaan baku: latar (ink), kartu (surface), kontrol (control) */
+  --color-surface: #0e1618;
+  --color-surface-2: #0b1214;
+  --color-control: #131e21;
+  --radius-card: 16px;
+  --radius-control: 10px;
 }
 
 @layer base {
@@ -138,7 +144,29 @@
     box-shadow: 0 0 0 1px rgba(198, 247, 92, 0.28), 0 12px 50px -20px rgba(198, 247, 92, 0.4);
   }
   .section-anchor {
-    scroll-margin-top: 84px;
+    scroll-margin-top: 76px;
+  }
+  /* Permukaan & kontrol seragam (3 permukaan · 2 radius) */
+  .surface-card {
+    border-radius: var(--radius-card);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--color-surface);
+  }
+  .surface-subtle {
+    border-radius: var(--radius-card);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: var(--color-surface-2);
+  }
+  .control-field {
+    border-radius: var(--radius-control);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--color-control);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .control-field:focus {
+    outline: none;
+    border-color: rgba(198, 247, 92, 0.6);
+    box-shadow: 0 0 0 1px rgba(198, 247, 92, 0.2);
   }
   .label-xs {
     font-family: var(--font-mono);
@@ -213,4 +241,17 @@
     print-color-adjust: exact;
   }
   .print-vector-page:last-child { break-after: auto; page-break-after: auto; }
+}
+
+/* Panggung denah: gambar utuh dalam satu layar; kolom samping sejajar di xl */
+.plan-stage {
+  --plan-svg-h: clamp(320px, calc(100dvh - 296px), 600px);
+}
+.plan-stage.is-present {
+  --plan-svg-h: clamp(360px, calc(100dvh - 266px), 660px);
+}
+@media (min-width: 1280px) {
+  .plan-stage:not(.is-compare) .plan-side {
+    height: calc(var(--plan-svg-h) + 44px);
+  }
 }

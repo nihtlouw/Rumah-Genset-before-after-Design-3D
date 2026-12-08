@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ArrowUpRight, Check, RotateCcw, TriangleAlert } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowUpRight, Check, HelpCircle, RotateCcw, TriangleAlert, X } from 'lucide-react';
 import { cn } from '../utils/cn';
 import type { Variant } from '../types';
 
@@ -48,7 +48,7 @@ export function ModeSwitch({
   return (
     <div
       className={cn(
-        'inline-flex items-center rounded-full border border-white/10 bg-black/40 p-1 backdrop-blur',
+        'inline-flex items-center rounded-[10px] border border-white/10 bg-control p-1',
         compact ? 'text-[11.5px]' : 'text-xs',
       )}
     >
@@ -59,19 +59,15 @@ export function ModeSwitch({
           onClick={() => onChange(item)}
           aria-pressed={mode === item}
           className={cn(
-            'relative flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono-tech uppercase tracking-[0.12em] transition-all duration-300',
+            'relative flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-[12px] font-medium transition',
             compact && 'px-2.5 py-1',
-            mode === item
-              ? item === 'after'
-                ? 'bg-lime text-ink shadow-[0_2px_14px_-4px_rgba(198,247,92,0.7)]'
-                : 'bg-paper text-paperink'
-              : 'text-mist hover:text-white',
+            mode === item ? 'bg-white/[0.12] text-white' : 'text-mist hover:text-white',
           )}
         >
           <span
             className={cn(
               'h-1.5 w-1.5 rounded-full',
-              mode === item ? (item === 'after' ? 'bg-ink' : 'bg-paperink') : 'bg-mist-2',
+              mode === item ? (item === 'after' ? 'bg-lime' : 'bg-mist') : 'bg-mist-2/60',
             )}
           />
           {labels[index]}
@@ -138,7 +134,7 @@ export function DataPill({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono-tech text-[11.5px] uppercase leading-none tracking-[0.08em]',
+        'inline-flex items-center gap-1.5 rounded-[10px] border px-2 py-0.5 text-[11px] font-medium leading-none',
         toneMap[tone],
         className,
       )}
@@ -227,7 +223,7 @@ export function NumberField({
             max={safeMax}
             step={step}
             onChange={(event) => clampValue(Number(event.target.value))}
-            className="w-[74px] rounded-lg border border-white/10 bg-black/40 px-2 py-1.5 text-right font-mono-tech text-[12px] text-white outline-none transition focus:border-lime/60 focus:ring-1 focus:ring-lime/20"
+            className="w-[74px] rounded-[10px] border border-white/10 bg-control px-2 py-1.5 text-right font-mono-tech text-[12px] text-white outline-none transition focus:border-lime/60 focus:ring-1 focus:ring-lime/20"
           />
           <span className="w-6 font-mono-tech text-[11.5px] lowercase text-mist-2">{unit}</span>
         </div>
@@ -332,7 +328,7 @@ export function GhostButton({
       disabled={disabled || undefined}
       className={cn(
         buttonBase,
-        'min-h-9 rounded-xl border px-3.5 py-2 text-[12px]',
+        'min-h-9 rounded-[10px] border px-3 py-2 text-[12px]',
         active
           ? 'border-lime/40 bg-lime/[0.1] text-lime'
           : 'border-white/12 bg-white/[0.03] text-mist hover:border-white/25 hover:bg-white/[0.07] hover:text-white',
@@ -366,7 +362,7 @@ export function SolidButton({
       title={title}
       className={cn(
         buttonBase,
-        'group min-h-9 rounded-xl bg-lime px-4 py-2 text-[12px] font-semibold text-ink shadow-[0_4px_16px_-6px_rgba(198,247,92,0.5)] hover:bg-[#d6ff7f]',
+        'group min-h-9 rounded-[10px] bg-lime px-4 py-2 text-[12px] font-semibold text-ink hover:bg-[#d6ff7f]',
         className,
       )}
     >
@@ -440,7 +436,7 @@ export function Segmented<T extends string>({
           title={option.title}
           onClick={() => onChange(option.value)}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-full font-mono-tech uppercase tracking-[0.08em] transition',
+            'inline-flex items-center gap-1.5 rounded-[10px] font-mono-tech uppercase tracking-[0.08em] transition',
             size === 'sm' ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-[11.5px]',
             value === option.value ? 'bg-white/[0.1] text-white' : 'text-mist-2 hover:text-white',
           )}
@@ -448,6 +444,82 @@ export function Segmented<T extends string>({
           {option.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Bantuan kontekstual (menggantikan paragraf instruksi berulang)      */
+/* ------------------------------------------------------------------ */
+export function HelpPopover({
+  label = 'Panduan singkat',
+  title,
+  items,
+}: {
+  label?: string;
+  title: string;
+  items: string[];
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative inline-flex">
+      <button
+        type="button"
+        aria-label={label}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={cn(
+          'inline-flex h-8 w-8 items-center justify-center rounded-[10px] border transition',
+          open ? 'border-white/25 bg-white/[0.08] text-white' : 'border-transparent text-mist-2 hover:border-white/10 hover:text-white',
+        )}
+      >
+        <HelpCircle size={15} />
+      </button>
+      {open && (
+        <div
+          role="dialog"
+          aria-label={title}
+          className="rise-in absolute right-0 top-10 z-40 w-72 rounded-[16px] border border-white/10 bg-[#0e1618] p-3.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.9)]"
+        >
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-[12.5px] font-semibold text-[#edf3e8]">{title}</p>
+            <button
+              type="button"
+              aria-label="Tutup bantuan"
+              onClick={() => setOpen(false)}
+              className="rounded-[10px] p-1 text-mist-2 hover:bg-white/10 hover:text-white"
+            >
+              <X size={13} />
+            </button>
+          </div>
+          <ul className="space-y-1.5 text-[12px] leading-snug text-mist">
+            {items.map((item) => (
+              <li key={item} className="flex gap-2">
+                <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-mist-2" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
